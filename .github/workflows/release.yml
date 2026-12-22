@@ -6,13 +6,13 @@ on:
   # Builds only, to compare with an independent build; no release.
   workflow_dispatch:
 
-# Every job skips while the repo is private: private Actions minutes are a small shared allowance.
+# Jobs run only in aggress/curlew while public (private Actions minutes are a small shared allowance).
 permissions:
   contents: read
 
 jobs:
   build:
-    if: ${{ !github.event.repository.private }}
+    if: ${{ github.repository == 'aggress/curlew' && !github.event.repository.private }}
     strategy:
       matrix:
         target: [x86_64-unknown-linux-gnu, aarch64-unknown-linux-gnu]
