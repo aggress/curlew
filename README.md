@@ -216,6 +216,12 @@ A rule fires while `expr` is above 0 for `for`; `display` is the number its sent
 The Eurasian curlew (*Numenius arquata*) is a large wading bird with a long, down-curved bill, whose rising call
 carries a long way across moor and estuary.
 
+## Why it was built
+
+The beauty of agentic development is that I'm not limited by my own mediocre coding skills any longer. I can think and act more like a Product Manager. On that front, as I was building out a software system that required monitoring and alerting, I looked at what was out there and realized they did some of what I needed, but there were a whole bunch of features that I really wasn't interested in.
+
+I built Curlew from scratch, beginning with research into what state of the art would look like, and tailored for my purposes. The heavy lifting was done by Fable and Opus, and Curlew's in production for me today supporting projects I run at home. It's very opinionated for my needs and it may be useful for you out of the box, or as a basis to fork and extend.
+
 ## How it was built
 
 Curlew's code is written mostly by AI agents, directed, tested and reviewed by Richard. CI runs on every push and
