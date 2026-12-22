@@ -31,9 +31,15 @@ what is wrong with an alert engine that never mistakes missing data for good new
 number, and pages your phone through [Pushover](https://pushover.net/) with a one-tap acknowledge.
 
 <p align="center">
-  <img src="docs/media/hero.gif" alt="Curlew's fleet page as an alert fires on web1, is acknowledged, and resolves; then the same page in the dark theme">
+  <img src="docs/media/hero-dark.gif" alt="Four captioned steps in the dark theme: all quiet; web1 runs hot and an alert fires; it is acknowledged from the page; it cools and the alert resolves">
   <br>
   <sub>web1 runs hot: the alert fires, is acknowledged from the page, resolves when it cools, and stays in the last 24 h.</sub>
+</p>
+
+<p align="center">
+  <img src="docs/media/hero-light.gif" alt="The same four steps in the light theme">
+  <br>
+  <sub>The same, in the light theme.</sub>
 </p>
 
 ## Built for a small fleet
