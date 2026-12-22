@@ -4,14 +4,18 @@ on:
   push:
     branches: [main]
   pull_request:
+  # weekly, so cargo audit and deny meet new advisories without a push.
+  schedule:
+    - cron: '41 4 * * 1'
 
-# Every job skips while the repo is private: private Actions minutes are a small shared allowance.
+# Jobs run only in aggress/curlew while public: a scheduled run has no payload, so the repository name, not the
+# private flag, keeps them out of a private copy (private Actions minutes are a small shared allowance).
 permissions:
   contents: read
 
 jobs:
   test:
-    if: ${{ !github.event.repository.private }}
+    if: ${{ github.repository == 'aggress/curlew' && !github.event.repository.private }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -31,7 +35,7 @@ jobs:
         run: cargo check --locked --manifest-path fuzz/Cargo.toml --bins
 
   deny:
-    if: ${{ !github.event.repository.private }}
+    if: ${{ github.repository == 'aggress/curlew' && !github.event.repository.private }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -41,7 +45,7 @@ jobs:
       - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
 
   audit:
-    if: ${{ !github.event.repository.private }}
+    if: ${{ github.repository == 'aggress/curlew' && !github.event.repository.private }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -53,7 +57,7 @@ jobs:
       - run: cargo audit
 
   notices:
-    if: ${{ !github.event.repository.private }}
+    if: ${{ github.repository == 'aggress/curlew' && !github.event.repository.private }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:

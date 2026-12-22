@@ -3,7 +3,8 @@ name: OpenSSF Scorecard
 on:
   push:
     branches: [main]
-  # A weekly schedule goes back at the public flip: a scheduled run has no payload, so the private check cannot skip it.
+  schedule:
+    - cron: '23 4 * * 1'
 
 permissions:
   contents: read
