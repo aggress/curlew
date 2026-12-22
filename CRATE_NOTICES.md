@@ -3215,7 +3215,7 @@ limitations under the License.
 
 ## Apache License 2.0
 
-Used by: atomic-waker 1.1.2, base64 0.22.1, base64 0.23.1, bitflags 2.13.2, bstr 1.13.1, cfg-if 1.0.5, crossbeam-deque 0.8.8, crossbeam-epoch 0.9.21, crossbeam-utils 0.8.23, displaydoc 0.2.7, equivalent 1.0.2, errno 0.3.14, form_urlencoded 1.2.3, hashbrown 0.17.1, heck 0.5.0, httparse 1.10.1, hyper-rustls 0.27.9, idna 1.1.0, idna_adapter 1.2.2, indexmap 2.14.2, lazy_static 1.5.0, log 0.4.34, mime 0.3.17, num-traits 0.2.19, once_cell 1.21.4, percent-encoding 2.3.2, pest 2.9.1, pest_derive 2.9.1, pest_generator 2.9.1, pest_meta 2.9.1, regex-automata 0.4.18, regex-syntax 0.8.11, regex 1.13.1, ring 0.17.14, rustls 0.23.46, signal-hook-registry 1.4.8, slug 0.1.6, smallvec 1.16.1, socket2 0.6.5, stable_deref_trait 1.2.1, thread_local 1.1.10, ucd-trie 0.1.7, unicode-segmentation 1.13.3, url 2.5.9, uuid 1.26.1
+Used by: atomic-waker 1.1.2, base64 0.22.1, base64 0.23.1, bitflags 2.13.2, bstr 1.13.1, cfg-if 1.0.5, crossbeam-deque 0.8.8, crossbeam-epoch 0.9.21, crossbeam-utils 0.8.23, displaydoc 0.2.7, equivalent 1.0.2, errno 0.3.14, form_urlencoded 1.2.3, hashbrown 0.17.1, heck 0.5.0, httparse 1.10.1, hyper-rustls 0.27.9, idna 1.1.0, idna_adapter 1.2.2, indexmap 2.14.2, lazy_static 1.5.0, log 0.4.34, mime 0.3.17, num-traits 0.2.19, once_cell 1.21.4, percent-encoding 2.3.2, pest 2.9.1, pest_derive 2.9.1, pest_generator 2.9.1, pest_meta 2.9.1, regex-automata 0.4.19, regex-syntax 0.8.12, regex 1.13.2, ring 0.17.14, rustls 0.23.46, signal-hook-registry 1.4.8, slug 0.1.6, smallvec 1.16.1, socket2 0.6.5, stable_deref_trait 1.2.1, thread_local 1.1.10, ucd-trie 0.1.7, unicode-segmentation 1.13.3, url 2.5.9, uuid 1.26.1
 
 ```
                               Apache License
@@ -4662,7 +4662,7 @@ limitations under the License.
 
 ## Apache License 2.0
 
-Used by: anyhow 1.0.104, async-trait 0.1.92, chrono-tz 0.9.0, dyn-clone 1.0.20, ident_case 1.0.1, itoa 1.0.18, libc 0.2.189, pastey 0.2.3, pin-project-lite 0.2.17, proc-macro2 1.0.107, quote 1.0.47, rand 0.10.2, rand 0.8.8, ref-cast-impl 1.0.27, ref-cast 1.0.27, rmcp-macros 3.9.0, rmcp 3.9.0, ryu 1.0.23, serde 1.0.229, serde_core 1.0.229, serde_derive 1.0.229, serde_derive_internals 0.30.0, serde_json 1.0.157, serde_path_to_error 0.1.20, serde_urlencoded 0.7.1, siphasher 1.0.3, syn 2.0.119, syn 3.0.6, sync_wrapper 1.0.2, thiserror-impl 2.0.20, thiserror 2.0.20, unicode-ident 1.0.26, utf8parse 0.2.2
+Used by: anyhow 1.0.105, async-trait 0.1.92, chrono-tz 0.9.0, dyn-clone 1.0.20, ident_case 1.0.1, itoa 1.0.18, libc 0.2.189, pastey 0.2.3, pin-project-lite 0.2.17, proc-macro2 1.0.107, quote 1.0.47, rand 0.10.2, rand 0.8.8, ref-cast-impl 1.0.27, ref-cast 1.0.27, rmcp-macros 3.9.0, rmcp 3.9.0, ryu 1.0.23, serde 1.0.229, serde_core 1.0.229, serde_derive 1.0.229, serde_derive_internals 0.30.0, serde_json 1.0.157, serde_path_to_error 0.1.20, serde_urlencoded 0.7.1, siphasher 1.0.3, syn 2.0.119, syn 3.0.6, sync_wrapper 1.0.2, thiserror-impl 2.0.20, thiserror 2.0.20, unicode-ident 1.0.26, utf8parse 0.2.2
 
 ```
 Apache License
@@ -6688,7 +6688,7 @@ USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ## MIT License
 
-Used by: tokio-stream 0.1.19, tokio-util 0.7.19, tokio 1.54.1
+Used by: tokio-stream 0.1.19, tokio-util 0.7.19, tokio 1.54.2
 
 ```
 MIT License
