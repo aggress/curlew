@@ -1,0 +1,30 @@
+# Curlew against the fake Prometheus and VictoriaLogs in tests/fake_backend.py; scripts/demo.sh fills in
+# @DATA_DIR@ with a throwaway folder. No Pushover: alerts show in the UI only.
+bind = "127.0.0.1:8080"
+public_url = "http://127.0.0.1:8080"
+data_dir = "@DATA_DIR@"
+
+[poll]
+cadence = "5s"
+
+[backends]
+metrics = "http://127.0.0.1:19095"
+logs = "http://127.0.0.1:19095"
+
+[discovery]
+host_jobs = ["node"]
+
+[alerts]
+min_samples = 20
+
+# Fires a minute after the fake's temperature goes to its hot band (72 ± 1.5 °C); resolves when it goes back.
+[[alerts.rules]]
+id = "host.temp.high"
+entity = "web1"
+severity = "page"
+summary = "{{entity}} is running hot ({{value}})"
+description = "above the 68 °C comfort line"
+unit = "°C"
+expr = 'max by (instance) (node_hwmon_temp_celsius{instance=~"web1:[0-9]+",chip="thermal_thermal_zone0"}) - 68'
+display = 'max by (instance) (node_hwmon_temp_celsius{instance=~"web1:[0-9]+",chip="thermal_thermal_zone0"})'
+for = "30s"

@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumbs"><ol><li><a href="/">fleet</a></li><li aria-current="page">alerts</li></ol></nav>
+<h1>Alerts</h1>
+
+<h2 class="list-h">Active</h2>
+{% for a in active %}
+<div class="item alert-item {{ a.sev }}{% if a.state == 'acked' %} acked{% endif %}" data-alert="{{ a.rule_id }}/{{ a.entity }}">
+  <span class="bar"></span>
+  <div class="body">
+    <div class="t">{{ a.summary }}</div>
+    <div class="s">{{ a.entity }} · {{ a.state }} · since {{ a.when }}{% if a.value_fmt != '—' and a.value_fmt not in a.summary %} · {{ a.value_fmt }}{% endif %}{% if a.guard_off %} · no traffic guard{% endif %}</div>
+  </div>
+  <div class="actions">
+    {% if a.state == 'firing' %}
+    <form method="post" action="/alerts/{{ a.rule_id }}/{{ a.entity }}/ack" class="inl">
+      <button class="btn" type="submit" aria-label="Acknowledge: {{ a.summary }}">Acknowledge</button>
+    </form>
+    {% elif a.state == 'acked' %}
+    <span class="acked-line">Acknowledged at {{ a.acked_at }}</span>
+    <form method="post" action="/alerts/{{ a.rule_id }}/{{ a.entity }}/unack" class="inl">
+      <button class="btn" type="submit" aria-label="Undo acknowledgement: {{ a.summary }}">Undo</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% else %}
+<div class="empty">Nothing firing. Nothing pending.</div>
+{% endfor %}
+
+{% if skipped %}
+<h2 class="list-h">Not checked this pass</h2>
+{% for s in skipped %}
+<div class="item">
+  <span class="bar"></span>
+  <div class="body"><div class="t">{{ s.summary }}</div></div>
+</div>
+{% endfor %}
+{% endif %}
+
+{% if hidden %}
+<h2 class="list-h">Hidden from the list</h2>
+{% for h in hidden %}
+<div class="item">
+  <span class="bar"></span>
+  <div class="body">
+    <div class="t"><a href="/entity/{{ h.name }}">{{ h.name }}</a></div>
+    <div class="s">{{ h.s }}</div>
+  </div>
+</div>
+{% endfor %}
+{% endif %}
+
+<div class="grid two alert-cols">
+  <div>
+    <h2 class="list-h">Silences</h2>
+    {% for s in silences %}
+    <div class="silence{% if s.active %}{% else %} ended{% endif %}">
+      <span class="m">{{ s.target }}{% if s.comment %} — {{ s.comment }}{% endif %}</span>
+      <div class="d">{% if s.active %}until {{ s.ends_when }}{% else %}ended {{ s.ends_when }}{% endif %}
+        {% if s.active %}
+        <form method="post" action="/silences/{{ s.id }}/remove" class="inl"><button class="btn" type="submit" aria-label="remove silence: {{ s.target }}">remove</button></form>
+        {% endif %}
+      </div>
+    </div>
+    {% else %}
+    <div class="empty">No silences.</div>
+    {% endfor %}
+
+    {# the form opens on a tap. #}
+    <details class="silence-form"><summary>New silence</summary>
+    <form method="post" action="/silences">
+      <div class="frow">
+        <label>Rule
+          <select name="rule_id"><option value="">all rules</option>
+          {% for r in rules %}<option value="{{ r.id }}">{{ r.id }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>Entity
+          <select name="entity"><option value="">all entities</option>
+          {% for e in entity_names %}<option value="{{ e }}">{{ e }}</option>{% endfor %}
+          </select>
+        </label>
+      </div>
+      <div class="frow">
+        <label>For
+          <select name="duration">
+            <option value="3600">1 h</option>
+            <option value="14400" selected>4 h</option>
+            <option value="86400">24 h</option>
+          </select>
+        </label>
+        <label>Note <input type="text" name="comment" maxlength="120" placeholder="deploy, maintenance…"></label>
+      </div>
+      <button class="btn" type="submit">Silence every alert for 4 h</button>
+    </form>
+    </details>
+  </div>
+  <div>
+    <h2 class="list-h">Recent events</h2>
+    {% for ev in events %}
+    <div class="ev {{ ev.sev }}">
+      <span class="m">{{ ev.summary }}<br><em>{{ ev.trail }}</em></span>
+    </div>
+    {% else %}
+    <div class="empty">No events on record.</div>
+    {% endfor %}
+    {% if events_more %}<div class="chgmore">{{ events_more }}</div>{% endif %}
+  </div>
+</div>
+{% endblock %}

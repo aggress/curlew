@@ -1,0 +1,38 @@
+# Redaction fixtures for unit-capture: input<TAB>expected (review rounds 1-2, 24 Nov 2026).
+# Kept: the diagnosis must stay readable.
+2026/11/24 12:03:01 ERROR : about: failed to get usage: 503 Service Unavailable	2026/11/24 12:03:01 ERROR : about: failed to get usage: 503 Service Unavailable
+oauth2: cannot fetch token: 503 Service Unavailable	oauth2: cannot fetch token: 503 Service Unavailable
+token refreshed	token refreshed
+token expired, refreshing	token expired, refreshing
+Basic authentication failed	Basic authentication failed
+pam_unix(sshd:session): session opened for user alice	pam_unix(sshd:session): session opened for user alice
+Using credential file /root/.config/rclone/rclone.conf	Using credential file /root/.config/rclone/rclone.conf
+commit 2294515e3be564d5fd13c464547cfa356359163f deployed	commit 2294515e3be564d5fd13c464547cfa356359163f deployed
+sha256 621bf79768595963ed20a2615eaf9d4a4b7c7e940d2088b6dbe39113e2f7ec91 ok	sha256 621bf79768595963ed20a2615eaf9d4a4b7c7e940d2088b6dbe39113e2f7ec91 ok
+archiver@nightly.service: Main process exited, code=exited, status=2/INVALIDARGUMENT	archiver@nightly.service: Main process exited, code=exited, status=2/INVALIDARGUMENT
+reading /srv/archiver/state/ledger.json	reading /srv/archiver/state/ledger.json
+# Key rule: keys containing the words, quoted or bare, = or :.
+refresh_token=1//0gAbCdEfGh-xyz	refresh_token=[redacted]
+aws_secret_access_key = wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY	aws_secret_access_key = [redacted]
+{"client_secret":"GOCSPX-abc123DEF456","user":"x"}	{"client_secret":[redacted],"user":"x"}
+db_password: hunter2	db_password: [redacted]
+csrftoken=Zx9aBc7; path=/	csrftoken=[redacted]; path=/
+api-key: 0f9e8d7c6b5a	api-key: [redacted]
+PRIVATE_KEY='abcdef123'	PRIVATE_KEY=[redacted]
+Authorization: Basic dXNlcjpwYXNz	Authorization: [redacted]
+authorization: Bearer abc.def.ghi more	authorization: [redacted]
+Set-Cookie: sid=abc123; HttpOnly; Secure	Set-Cookie: [redacted]
+# Schemes, query parameters, userinfo, prefixes.
+curl -H 'X: y' Bearer abcdefgh1234 failed	curl -H 'X: y' Bearer [redacted] failed
+GET https://bucket.s3.amazonaws.com/o?X-Amz-Signature=deadbeef01&X-Amz-Credential=AKIAIOSFODNN7EXAMPLE%2F2026 403	GET https://bucket.s3.amazonaws.com/o?X-Amz-Signature=[redacted]&X-Amz-Credential=[redacted] 403
+GET /cb?code=4%2F0AbCd&state=1 200	GET /cb?code=[redacted]&state=1 200
+connect https://user:pa55@host.example/x	connect https://[redacted]@host.example/x
+connect postgres://:pa55@db/x	connect postgres://[redacted]@db/x
+key AKIAIOSFODNN7EXAMPLE in use	key [redacted] in use
+dropbox sl.BAbcDEFghijklmnop0123456789-_xyz rejected	dropbox [redacted] rejected
+jwt eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.abc rejected	jwt [redacted] rejected
+gh token ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123 used	gh token [redacted] used
+# Long runs: mixed case and digit only; whole base64 lines.
+secret is wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY now	secret is [redacted] now
+MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7	[redacted]
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa words	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa words

@@ -1,0 +1,56 @@
+/* Curlew's built-in look, served when no theme kit is set ([ui] theme_dir): Paper's tokens with Curlew's blue, the two fonts it uses (OFL, licences in fonts/), the base rules and the
+   light/dark button. */
+@font-face { font-family: "Instrument Sans"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("fonts/instrument-sans-latin.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400 500; font-display: swap; src: url("fonts/jetbrains-mono-latin.woff2") format("woff2"); }
+:where(html) {
+  --bg: #FFFFFF; --surface: #F7F6F3; --recessed: #EDECE7; --line: #E3E1DB; --control-line: #76746E;
+  --ink: #151517; --ink-2: #57565D; --good: #186E45; --good-soft: #E5F3EC;
+  --warn: #8D5307; --warn-soft: #F8EDDA; --bad: #B4302C; --bad-soft: #FAE8E7; --ghost: #94928D;
+  --primary-bg: #151517; --primary-ink: #FFFFFF; --focus: #1B52B0; --accent: #2457D6;
+  --thermocline: #0C6D62; --coral: #A33719;
+  --font-sans: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-serif: Georgia, "Times New Roman", serif;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px;
+  --control-h: 44px; --control-px: 16px; --row-h: 44px; --header-h: 56px; --icon-size: 28px; --border-w: 1px;
+  --bnav-h: 54px; --chart-h: 114px; --mesh-h: 248px;
+  --fs-2xs: 10px; --fs-xs: 11px; --fs-sm: 12px; --fs-md: 14px; --fs-body: 15px; --fs-lg: 16px; --fs-xl: 17px;
+  --fs-title: 26px; --fs-display: 31px; --lh: 1.55;
+  --fs-label: calc((var(--fs-xs) + var(--fs-sm)) / 2); --fs-ui: calc((var(--fs-sm) + var(--fs-md)) / 2);
+  --fs-code: calc((var(--fs-sm) + var(--fs-ui)) / 2); --fs-dense: calc((var(--fs-ui) + var(--fs-md)) / 2);
+  --radius-control: 6px; --radius-card: 8px; --radius-chip: 6px; --radius-popover: 8px; --thumb-radius: 3px;
+  --radius: var(--radius-control); --radius-lg: var(--radius-card);
+  --shadow-1: 0 1px 2px rgba(21, 21, 23, 0.06);
+  --shadow-2: 0 1px 2px rgba(21, 21, 23, 0.05), 0 4px 14px -2px rgba(21, 21, 23, 0.08);
+  --shadow-3: 0 4px 12px rgba(21, 21, 23, 0.08), 0 18px 40px -8px rgba(21, 21, 23, 0.18);
+  --font-display: var(--font-sans); --canvas: var(--bg); --eyebrow-ink: var(--ink-2); --dot-pin: #FFFFFF;
+  --card-bg: var(--surface); --card-border: 0 solid transparent; --card-shadow: none;
+  --popover-bg: var(--surface); --popover-border: 1px solid var(--control-line); --popover-shadow: none; --popover-filter: none;
+  --topbar-bg: var(--bg); --app-colour: var(--accent); --topbar-edge: 4px solid var(--app-colour);
+}
+:where(html[data-theme="dark"]) {
+  --bg: #0F1211; --surface: #171B19; --recessed: #202623; --line: #29302C; --control-line: #75807A;
+  --ink: #EFF3F1; --ink-2: #9EA8A3; --good: #5BC791; --good-soft: #152B20;
+  --warn: #EBB252; --warn-soft: #2B2112; --bad: #F17974; --bad-soft: #2E1818; --ghost: #6C7671;
+  --primary-bg: #EFF3F1; --primary-ink: #0F1211; --focus: #89B3FF; --accent: #89B3FF;
+  --thermocline: #5BCBC0; --coral: #FF9F82;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.40);
+  --shadow-2: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 16px -2px rgba(0, 0, 0, 0.40);
+  --shadow-3: 0 6px 16px rgba(0, 0, 0, 0.40), 0 22px 48px -8px rgba(0, 0, 0, 0.60);
+}
+:where(html[data-app="curlew"]) { --accent: #2457D6; }
+:where(html[data-theme="dark"][data-app="curlew"]) { --accent: #89B3FF; }
+:where([data-app="curlew"]) { --app-colour: #2563EB; }
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; padding: 0; }
+body { background: var(--canvas); color: var(--ink); font-family: var(--font-sans); font-size: var(--fs-body); line-height: var(--lh); -webkit-font-smoothing: antialiased; min-height: 100vh; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+button, input, select { font: inherit; color: inherit; }
+a[class^="house-"], a[class*=" house-"] { text-decoration: none; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.001ms !important; animation-duration: 0.001ms !important; } }
+.house-theme-btn { min-width: var(--control-h); min-height: var(--control-h); display: inline-flex; align-items: center; justify-content: center; background: transparent; border: 0; border-radius: var(--radius-control); color: var(--ink-2); cursor: pointer; }
+.house-theme-btn:hover { background: var(--surface); color: var(--ink); }

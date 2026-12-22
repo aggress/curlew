@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block rail %}{% include "partials/rail.html" %}{% endblock %}
+{% block content %}
+<div class="card fleetcard">
+  <h2>Fleet <span class="v">{{ fleet_word }}</span></h2>
+  <p class="m">{{ fleet_sub }} · metrics {{ metrics_ago }}</p>
+  {% for a in firing %}
+  <a class="item {{ a.sev }}" href="{{ a.link }}">
+    <span class="bar"></span>
+    <div class="body"><div class="t">{{ a.title }}</div>
+    <div class="s">{{ a.support }}</div></div>
+    <span class="when">{{ a.when }}</span>
+  </a>
+  {% else %}
+  <p class="m">All clear — nothing firing for any entity.</p>
+  {% endfor %}
+</div>
+{% endblock %}

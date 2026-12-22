@@ -1,0 +1,2 @@
+# rustfmt defaults; the edition matches Cargo.toml so `rustfmt` on a single file formats as `cargo fmt` does.
+edition = "2021"

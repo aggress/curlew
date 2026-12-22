@@ -1,0 +1,133 @@
+# Full-featured fixture for config tests. Mirrors the shape of curlew.toml
+# with every section populated.
+bind = "127.0.0.1:18099"
+public_url = "http://10.0.0.20:8080"
+data_dir = "/tmp/curlew-fixture-data"
+
+[poll]
+cadence = "30s"
+max_queries_per_pass = 64
+
+[backends]
+metrics = "http://127.0.0.1:9090"
+metrics_auth = "user:pass"
+
+[discovery]
+refresh = "5m"
+service_label = "service"
+instance_label = "instance"
+host_jobs = ["node", "node-2"]
+stale_grace = "10m"
+stale_visible_days = 7
+
+[alerts]
+default_for = "2m"
+min_samples = 20
+repeat_interval = "4h"
+on_ack = "suppress"
+backend_stale_after = "5m"
+event_retention = "90d"
+
+[[alerts.rules]]
+id = "host.cpu.high"
+entity = "__host__"
+severity = "warn"
+summary = "{{entity}} cpu above 80%"
+description = "sustained cpu utilization high on {{entity}}"
+expr = '100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) - 80'
+for = "5m"
+
+[[alerts.rules]]
+id = "svc.p95.slo"
+entity = "__service__"
+severity = "page"
+summary = "{{entity}} p95 above objective"
+description = "slo burn"
+unit = "ms"
+expr = 'http_server_request_p95{service="{entity}"} - 800'
+samples_expr = 'sum(increase(http_server_request_duration_seconds_count{service="{entity}"}[5m]))'
+
+[pushover]
+app_token = "app-token"
+users = ["u1", "u2"]
+device = "pager"
+page_priority = 1
+api_url = "https://api.pushover.net/1/messages.json"
+
+[events]
+deploy_token = "fixture-token"
+
+# host-level built-ins. The unit-failed rule is
+# opt-in because some hosts run units that fail on purpose.
+[hosts]
+unit_failed_rule = true
+
+[agents]
+admin_socket = "/tmp/curlew-fixture-admin.sock"
+default_budget_per_min = 42
+public_url = "http://web1:8787"
+
+[notifications]
+default_channels = ["pushover"]
+
+[notifications.webhook]
+url = "http://127.0.0.1:9099/hook"
+
+[notifications.slack]
+webhook_url = "http://127.0.0.1:9099/slack"
+
+[notifications.email]
+command = ["sendmail", "-t", "-i"]
+from = "curlew@host"
+to = "ops@example.com"
+
+[notifications.routes."host.temp.high"]
+channels = ["webhook", "slack"]
+
+[notifications.routes.web1]
+channels = ["email"]
+
+# a relayed service with its own produced-at clock.
+[[services]]
+name = "shop"
+ingress = "relay"
+produced_at = 'max(mi_metrics_generated_timestamp_seconds{service="{entity}"})'
+alive = 'mi_daemon_up{service="{entity}"}'
+profile = "scheduled"
+
+# the page is the nightly pipeline's runs.
+[services.schedule]
+last_run = 'mi_last_run_finished_timestamp_seconds{service="{entity}",scheduler="pipeline"}'
+duration = 'mi_last_run_duration_seconds{service="{entity}",scheduler="pipeline"}'
+budget = "90m"
+next_run = 'mi_scheduler_next_run_timestamp_seconds{service="{entity}",scheduler="pipeline"}'
+armed = 'min(mi_scheduler_armed{service="{entity}"})'
+stages = 'mi_last_run_stage_status{service="{entity}",scheduler="pipeline"}'
+sources = 'mi_source_last_ok_timestamp_seconds{service="{entity}"}'
+fresh_within = "36h"
+
+# the service's own systemd units, on its host.
+[services.units]
+match = ["mi-*.service", "mi-*.timer"]
+expect = { "mi-backup.timer" = "24h" }
+
+# a job that must keep succeeding — the module maps the
+# job's own metric names, so nothing job-specific lives in the poller.
+[[services.jobs]]
+name = "nightly backup"
+every = "24h"
+last_success = 'mi_mirror_last_success_timestamp_seconds{service="{entity}"}'
+bytes = 'mi_mirror_bytes{service="{entity}"}'
+
+# events read from timestamp-valued series.
+[[services.events]]
+class = "run"
+at = 'max(mi_last_run_finished_timestamp_seconds{service="{entity}"})'
+# per-stage codes: 0 ok, 1 skipped, 2 failed, 3 partial
+status = 'mi_last_run_stage_status{service="{entity}",scheduler="pipeline"}'
+
+[[services.events]]
+class = "deploy"
+# the git sha is on build_info (version is 0.0.0); join it in
+at = 'max by (sha) (mi_daemon_built_at_timestamp_seconds{service="{entity}"} * on (service) group_left (sha) mi_daemon_build_info{service="{entity}"})'
+label = "sha"

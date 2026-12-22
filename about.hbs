@@ -1,0 +1,15 @@
+# Crate notices
+
+The Rust crates built into Curlew and their licences, generated from `Cargo.lock` by `scripts/notices` (cargo-about).
+Curlew itself is MIT OR Apache-2.0; the rest of what ships is in `THIRD_PARTY_NOTICES.md`.
+
+{{#each licenses}}
+## {{{name}}}
+
+Used by: {{#each used_by}}{{crate.name}} {{crate.version}}{{#unless @last}}, {{/unless}}{{/each}}
+
+```
+{{{text}}}
+```
+
+{{/each}}

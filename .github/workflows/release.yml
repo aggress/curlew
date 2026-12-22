@@ -1,0 +1,86 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  # Builds only, to compare with an independent build; no release.
+  workflow_dispatch:
+
+# Every job skips while the repo is private: private Actions minutes are a small shared allowance.
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: ${{ !github.event.repository.private }}
+    strategy:
+      matrix:
+        target: [x86_64-unknown-linux-gnu, aarch64-unknown-linux-gnu]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install && rustup target add "$TARGET"
+        env:
+          TARGET: ${{ matrix.target }}
+      - run: cargo install --locked cargo-auditable@0.7.8 cargo-zigbuild@0.23.4 cargo-cyclonedx@0.5.10
+      # zig links both targets, so the bytes don't depend on the runner's gcc, binutils or glibc.
+      - name: zig 0.16.0, pinned by hash
+        run: |
+          echo "ziglang==0.16.0 --hash=sha256:9fcda73f62b851dd72a54b710ad40a209896db14cfb13649e62191243556342b" > "$RUNNER_TEMP/zig.txt"
+          python3 -m venv "$RUNNER_TEMP/zig"
+          "$RUNNER_TEMP/zig/bin/pip" install --require-hashes --only-binary :all: -r "$RUNNER_TEMP/zig.txt"
+          echo "$RUNNER_TEMP/zig/bin" >> "$GITHUB_PATH"
+      # Reproducible: the same commit, toolchain, zig and flags give the same bytes anywhere.
+      - name: Build
+        env:
+          TAG: ${{ github.ref_name }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          export CURLEW_BUILD_RELEASE="$TAG" CURLEW_BUILD_COMMIT="$(git rev-parse HEAD)"
+          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          export RUSTFLAGS="--remap-path-prefix=$PWD=/build --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo"
+          export CFLAGS="-ffile-prefix-map=$PWD=/build -ffile-prefix-map=${CARGO_HOME:-$HOME/.cargo}=/cargo"
+          cargo auditable zigbuild --release --locked --target "$TARGET.2.36"
+          cargo cyclonedx --format json --spec-version 1.5 --target "$TARGET" --override-filename sbom
+          mkdir out
+          name="curlew-${TAG//\//-}-$TARGET"
+          cp "target/$TARGET/release/curlew" "out/$name"
+          cp sbom.json "out/$name.cdx.json"
+          sha256sum out/*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.target }}
+          path: out/
+          if-no-files-found: error
+
+  release:
+    if: ${{ github.repository == 'aggress/curlew' && !github.event.repository.private && github.event_name == 'push' }}
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: out
+          merge-multiple: true
+      - run: cd out && sha256sum curlew-* > SHA256SUMS && cat SHA256SUMS
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: out/curlew-*
+      # A draft first, so the assets are all there before anyone can see the release.
+      - name: Draft, upload, publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" --draft --verify-tag --title "$TAG" --notes "See CHANGELOG.md."
+          gh release upload --clobber "$TAG" out/*
+          gh release edit "$TAG" --draft=false

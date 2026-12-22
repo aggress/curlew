@@ -1,0 +1,10 @@
+# one label-dimensioned panel over the fake's mountpoints
+# (node_filesystem_* carries one series per mount). Used by the e2e UI
+# suite to cover the lines + legend + tap-to-highlight on the entity page.
+[[panel]]
+id = "host.fs"
+title = "filesystem free"
+unit = "GB"
+kind = "host"
+expr = 'sum by (mountpoint) (node_filesystem_avail_bytes{{host_match}}) / 1e9'
+top_n_by = "mountpoint"

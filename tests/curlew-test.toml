@@ -1,0 +1,66 @@
+# Curlew configuration for the end-to-end UI test (tests/ui/run.sh).
+# run.sh copies this file into a temp data dir and replaces @DATA_DIR@
+# before launching the binary. Ports are test-specific to avoid
+# colliding with a dev instance.
+bind = "127.0.0.1:19080"
+public_url = "http://127.0.0.1:19080"
+data_dir = "@DATA_DIR@"
+
+[poll]
+# minimum cadence; keeps the e2e alert timeline short
+cadence = "5s"
+max_queries_per_pass = 64
+
+[pushover]
+# delivery goes to the local recorder (tests/ui/push_catcher.js) so the
+# suite can assert pages actually went out
+app_token = "uitest"
+users = ["uitest-user"]
+device = "test"
+page_priority = 2
+api_url = "http://127.0.0.1:19096/1/messages.json"
+
+[backends]
+metrics = "http://127.0.0.1:19095"
+# the fake doubles as a VictoriaLogs on the same port
+# (/select/logsql/*); the suite exercises the logs layer end to end.
+logs = "http://127.0.0.1:19095"
+
+[catalog]
+# one top_n_by panel (host.fs) so the suite can assert the lines
+# render, the label legend and the tap-to-highlight.
+path = "@ROOT@/tests/fixtures/catalog-topn.toml"
+
+[discovery]
+refresh = "10s"
+service_label = "service"
+instance_label = "instance"
+host_jobs = ["node"]
+stale_grace = "10m"
+stale_visible_days = 7
+
+[alerts]
+# short `for` so the temp rule reaches firing within ~3 passes (15s)
+default_for = "30s"
+min_samples = 20
+repeat_interval = "4h"
+backend_stale_after = "5m"
+event_retention = "90d"
+
+# Fires while the fake backend is in the hot temp band (72 +/- 1.5 C):
+# expr = temp - 68 > 0. In the low band (61 +/- 1.5 C) it is < 0, so the
+# alert resolves deterministically when the band flips back.
+[[alerts.rules]]
+id = "host.temp.high"
+entity = "web1"
+severity = "page"
+summary = "{{entity}} is running hot ({{value}})"
+description = "above the 68 °C comfort line"
+unit = "°C"
+expr = 'max by (instance) (node_hwmon_temp_celsius{instance=~"web1:[0-9]+",chip="thermal_thermal_zone0"}) - 68'
+# the sentence shows the temperature, not the margin over 68.
+display = 'max by (instance) (node_hwmon_temp_celsius{instance=~"web1:[0-9]+",chip="thermal_thermal_zone0"})'
+for = "30s"
+
+[events]
+deploy_token = "uitest"

@@ -1,0 +1,412 @@
+/* Curlew, over its look (a theme kit's kit.css or the built-in plain.css, loaded first): the look sets every colour,
+   font and surface token, and its script sets data-theme. Tokens only here; the two below are Curlew's own. */
+:root{--rail:var(--bg);--warn-text:var(--warn)}
+:root{color-scheme:light;box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+:root[data-theme="dark"]{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow-x:hidden}
+body{background:var(--canvas);color:var(--ink);font-family:var(--font-sans);font-size:15px;line-height:1.45;
+  -webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input,select{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--control-line);border-radius:var(--radius);padding:6px 8px}
+a{color:var(--accent);text-decoration:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+code{font-family:var(--font-mono);font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:var(--thumb-radius);padding:0 4px}
+
+/* Shell */
+.app{display:grid;grid-template-rows:auto 1fr;height:100dvh;min-width:0}
+.app>*{min-width:0}
+/* the top bar. */
+header.top{position:relative;display:flex;align-items:center;gap:10px;padding:0 14px;min-height:var(--header-h);border-top:var(--topbar-edge);border-bottom:1px solid var(--line);background:var(--topbar-bg)}
+/* A notched phone sideways: header and scrubber clear of cut-outs. */
+header.top{padding-top:env(safe-area-inset-top);padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+.brandwrap{position:relative;display:flex;align-items:center;gap:4px;flex:none}
+.brand{display:inline-flex;align-items:center;min-height:44px;font-weight:600;letter-spacing:-0.01em;color:var(--ink)}
+.brand .mark{width:28px;height:28px;flex:none;margin-right:8px}
+.navtabs{display:flex;align-items:stretch;gap:4px;align-self:stretch;overflow-x:auto;scrollbar-width:none}
+.navtabs a{display:inline-flex;align-items:center;gap:6px;padding:0 12px;min-height:44px;border-bottom:2px solid transparent;color:var(--ink-2);font-size:14px;font-weight:500;white-space:nowrap}
+.navtabs a:hover{color:var(--ink)}
+.navtabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+.user{font-size:13px;color:var(--ink-2)}
+.searchbtn{display:none;color:var(--ink-2);min-width:44px;min-height:44px;align-items:center;justify-content:center}
+.searchbtn[aria-expanded="true"]{color:var(--ink)}
+.foot{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-2);font-family:var(--font-mono)}
+.flex1{flex:1}
+/* search filters the feed, opens an entity, jumps to a series. */
+/* the question box fills the header, with a search icon. */
+main .askrow{grid-column:1/-1;grid-row:1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.fleetsub{font-size:13px;color:var(--ink-2)}
+.ask{flex:1 1 280px;max-width:680px;display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--control-line);border-radius:var(--radius-control);padding:8px 12px}
+.ask-icon{width:16px;height:16px;flex:none;fill:none;stroke:var(--ink-2);stroke-width:1.5}
+.ask input{flex:1;min-width:0;background:none;border:0;outline:0;font-size:13px;color:var(--ink)}
+.ask input::placeholder{color:var(--ink-2)}
+.ask:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px} /* the input drops its own outline */
+.item.hide{display:none}
+.item[hidden]{display:none}
+/* "+ N more" under the feed's Last 24 h, 44 px tall */
+.morebtn{display:block;width:100%;padding:12px 10px;line-height:20px;font-size:13px;color:var(--ink-2);text-align:left;border-bottom:1px solid var(--line)}
+.morebtn:hover{color:var(--ink)}
+.morebtn[hidden]{display:none}
+.card.hit{outline:2px solid var(--accent);outline-offset:2px}
+.theme{color:var(--ink-2);padding:6px;display:inline-flex;align-items:center;justify-content:center}
+.badge-link .count{font-family:var(--font-mono);font-size:12px;padding:1px 6px;border-radius:var(--radius);background:var(--recessed);color:var(--ink-2)}
+.badge-link.hot .count{background:var(--bad);color:var(--bg)}
+main{min-height:0;display:grid;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto auto;overflow:hidden}
+/* rail + stage; below 900 px the rail is the Feed tab. */
+/* the phone bottom bar, in thumb reach, buttons ≥ 44 px. */
+main .tabs{grid-column:1/-1;grid-row:4;display:flex;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+/* the kit bottom nav. */
+main .tabs button,main .tabs a{flex:1 1 0;min-width:0;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:500;padding:4px 2px;color:var(--ink-2)}
+main .tabs button>span,main .tabs a>span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main .tabs button.on,main .tabs a[aria-current="page"]{color:var(--accent);box-shadow:inset 0 2px 0 var(--accent)}
+main .tabs .tbadge,main .layers .tbadge{background:var(--bad);color:var(--bg);border-radius:var(--radius);font-size:11px;line-height:15px;min-width:16px;padding:0 4px;text-align:center}
+main .layers .tbadge{margin-left:4px}
+main .rail{grid-column:1;grid-row:2;overflow:auto;min-width:0;background:var(--rail);border-right:1px solid var(--line);padding:12px 12px 24px}
+main .stage{grid-column:1;grid-row:2;overflow:auto;padding:16px 16px 24px;min-width:0}
+main .stage:focus-visible{outline:none} /* the skip link's target, not a control */
+main .scrub{grid-column:1/-1;grid-row:3}
+main.split .scrub{padding-bottom:10px}
+@media (min-width:900px){main.split .scrub{padding-bottom:calc(10px + env(safe-area-inset-bottom))}}
+.item.ent.on{background:var(--recessed)}
+/* Below 900 px one panel at a time (.show/.hide from the tabs). */
+@media (max-width:899px){
+  main .rail{display:none}
+  main .rail.show{display:block}
+  main .rail.show~.scrub{display:none}
+  main .stage.hide{display:none}
+}
+.phonelink{display:none}
+@media (min-width:641px){main .pagetabs{display:none}}
+/* A phone's top bar is the bird, its chevron, search and the theme button. */
+@media (max-width:640px){
+  .navtabs{display:none}
+  .phonelink{display:flex;align-items:center;min-height:44px;padding:0 var(--space-2);color:var(--accent);font-size:var(--fs-md)}
+}
+@media (min-width:900px){
+  main.split{grid-template-columns:360px 1fr}
+  main.split .stage{grid-column:2;padding:22px 28px 40px}
+  main .tabs{display:none}
+}
+
+/* Banners */
+.banner{background:var(--recessed);border:1px solid var(--line);border-radius:var(--radius-lg);padding:12px 16px;color:var(--ink);margin-bottom:16px;font-size:13px}
+
+/* Feed / lists */
+.feed-h{padding:8px 2px 6px;color:var(--ink-2);font-size:13px;display:flex;justify-content:space-between;align-items:center}
+.feed-h h2{color:var(--ink);font-weight:500;font-size:13px;margin:0}
+.list-h{font-size:13px;font-weight:500;color:var(--eyebrow-ink);margin:22px 2px 6px}
+.item{display:grid;grid-template-columns:8px 1fr auto;gap:12px;padding:12px 10px;border-bottom:1px solid var(--line);text-align:left;align-items:center;color:var(--ink)}
+.item:hover{background:var(--recessed)}
+.item .bar{width:8px;height:8px;border-radius:50%;background:var(--ghost);align-self:start;margin-top:7px} /* a status dot, no edge strip */
+.item.page .bar{background:var(--bad)} .item.warn .bar{background:var(--warn)}
+.item.info .bar{background:var(--accent)} .item.ok .bar{background:var(--good)}
+/* bar + title + one supporting line beneath + time. */
+.item .body{min-width:0}
+.item .t{font-weight:500;overflow-wrap:break-word}
+.item .s{color:var(--ink-2);font-size:13px;margin-top:4px;overflow-wrap:break-word}
+.item.ent{grid-template-columns:8px 1fr 96px auto}
+.item.ent .spark{width:96px;height:28px;align-self:center}
+.item .when{color:var(--ink-2);font-size:12px;white-space:nowrap}
+.item .kind{color:var(--ink-2);font-weight:400;font-size:13px}
+.item.acked .t{color:var(--ink-2);text-decoration:line-through;text-decoration-color:var(--ink-2)}
+.item.resolved-row .t{color:var(--ink-2);font-weight:400}
+.item.landing{margin:0 0 8px}
+.item .actions{display:flex;gap:8px;align-items:center}
+/* Phone: an alert's actions sit under its sentence, full width; Undo beside "Acknowledged at". */
+@media (max-width:600px){
+  .sumcard .item,.alert-item{grid-template-columns:8px 1fr}
+  .sumcard .item .bar,.alert-item .bar{grid-row:1 / span 2}
+  .sumcard .item .actions,.alert-item .actions{grid-column:2}
+  .sumcard .item .actions form,.alert-item .actions form{flex:1}
+  .sumcard .item .actions .btn,.alert-item .actions .btn{width:100%;min-height:44px}
+  .alert-item .acked-line + form{flex:none}
+  .alert-item .acked-line + form .btn{width:auto}
+}
+
+/* Entity page */
+.crumbs{color:var(--ink-2);font-size:13px;margin-bottom:6px}
+.crumbs ol{display:flex;flex-wrap:wrap;list-style:none;margin:0;padding:0}
+.crumbs li+li::before{content:" / " / "";white-space:pre} /* the separator is drawn, not read out */
+h1{font-family:var(--font-display);font-size:22px;margin:0 0 2px;font-weight:600;letter-spacing:-0.01em}
+h1 .kind{color:var(--ink-2);font-size:13px;font-weight:400}
+.sub{color:var(--ink-2);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:1180px){.grid.two{grid-template-columns:1fr 1fr}}
+.card{background:var(--card-bg);border:1px solid var(--line);box-shadow:var(--card-shadow);border-radius:var(--radius-lg);padding:14px 16px;min-width:0;overflow:hidden}
+.card h2{font-size:14px;font-weight:500;margin:0 0 8px;color:var(--ink-2);display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.card h2 .v{color:var(--ink);font-weight:600;font-size:16px}
+.card h2 .v.bad{color:var(--bad)} .card h2 .v.warn{color:var(--warn-text)} .card h2 .v.good{color:var(--good)}
+/* the Changes and Units rows. */
+.card.changes .chg,.card.units .chg,.card.jobs .chg{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:baseline;padding:8px 0}
+.card.changes .chg+.chg,.card.units .chg+.chg,.card.jobs .chg+.chg{border-top:1px solid var(--line)}
+.card.changes .chg .when,.card.units .chg .when,.card.jobs .chg .when{color:var(--ink-2);font-size:12px;white-space:nowrap}
+.card.changes .chg.warn .t,.card.units .chg.warn .t,.card.jobs .chg.warn .t{color:var(--warn-text)}
+.card.units .chg.bad .t{color:var(--bad)}
+/* a failed run's captured journal */
+.card.units .chg .t.nojournal{color:var(--ink-2);font-size:13px}
+.card.units .journal{border-top:1px solid var(--line);padding:8px 0 0}
+.card.units .journal+.chg{border-top:1px solid var(--line)}
+.card.units .journal summary{font-size:13px;font-weight:500;color:var(--ink-2);cursor:pointer}
+.card.units .journal[open] summary{margin-bottom:8px}
+.card.units .journal .note{font-size:12px;color:var(--ink-2);margin:0 0 8px}
+.card.units .journal .log{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-lg);padding:4px 12px}
+.card.changes .chgmore{color:var(--ink-2);font-size:12px;padding:8px 0 0;border-top:1px solid var(--line);margin-top:0}
+/* the Facts card, key/value, wrapped anywhere. */
+.card.facts .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font-size:13px}
+.card.facts .kv dt{color:var(--ink-2)}
+.card.facts .kv dd{margin:0;color:var(--ink);overflow-wrap:anywhere}
+.card.facts .m{margin:0 0 4px;color:var(--ink-2);font-size:13px}
+.card.facts .warnline{margin:0 0 8px;font-size:13px}
+/* Charts: inline SVG (D11), one mark table for cards and sparklines. */
+.chart-slot{min-width:0}
+.card p.skipped{font-size:13px;color:var(--ink-2);margin:0;padding:28px 0;text-align:center} /* a chart the budget left out */
+.chart-slot .chart{width:100%;height:120px;display:block;touch-action:pan-y} /* horizontal drag scrubs, vertical swipe scrolls */
+/* legend swatches repeat the chart's marks. */
+.legend{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:4px;font-family:var(--font-mono);font-size:11.5px;color:var(--ink-2)}
+.legend.key{margin:0 0 8px}
+.legend .lg::before{content:"";display:inline-block;width:16px;margin-right:6px;vertical-align:middle;border-top:2px solid var(--accent)}
+.legend .lg.dep::before{border-top:2px dashed var(--warn)}
+.legend .lg.ghost::before{border-top:2px dashed var(--ghost)}
+/* a lines panel's legend: its labels, swatch shade --sh; tap highlights. */
+.legend .lg.lvl{cursor:pointer}
+.legend .lg.lvl::before{opacity:var(--sh,1)}
+.legend .lg.lvl.other::before{border-top:2px dashed var(--ghost)}
+.legend .lg.lvl.on::before{opacity:1}
+.legend .lg.lvl .lv{margin-left:6px}
+.chart text{font-family:var(--font-mono)}
+.chart .ax{font-size:12px;fill:var(--ink-2)}
+.chart .ax.yl{fill:var(--ink)}
+.chart .ylbg{fill:var(--surface)}
+.chart .yl,.chart .objlab,.chart .deplab{paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.chart .line{fill:none;stroke:var(--accent);stroke-width:1.75}
+.chart .area{fill:var(--accent);opacity:.08}
+.chart.tone-good .line{stroke:var(--good)} .chart.tone-good .area{fill:var(--good)}
+.chart.tone-warn .line{stroke:var(--warn)} .chart.tone-warn .area{fill:var(--warn)}
+.chart.tone-bad .line{stroke:var(--bad)} .chart.tone-bad .area{fill:var(--bad)}
+.chart .obj{stroke:var(--line);stroke-width:1.5;stroke-dasharray:4 4}
+.chart .objlab{font-size:12px;fill:var(--ink-2)}
+.chart .deploy{stroke:var(--warn);stroke-width:1.5;stroke-dasharray:2 3}
+.chart .deplab{font-size:12px;fill:var(--warn-text)}
+.chart .cursor{stroke:var(--ink);stroke-width:1;opacity:.6}
+.chart .curdot{fill:var(--ink)}
+.chart .gline{fill:none;stroke:var(--ghost);stroke-width:1.5;stroke-dasharray:4 3}
+/* top-N lines in --accent shades, "other" ghost; no area fill. */
+.chart .lline{fill:none;stroke:var(--accent);stroke-width:1.75;transition:stroke-opacity .12s}
+.chart .lother{fill:none;stroke:var(--ghost);stroke-width:1.5;stroke-dasharray:4 3;transition:stroke-opacity .12s}
+.spark .chart .gline{stroke-width:1.2}
+.spark{width:150px;height:30px;flex:none}
+.spark .chart{width:100%;height:100%}
+.spark .chart .line{stroke-width:1.5}
+@media (max-width:899px){.ask input{font-size:16px} .spark{display:none} .item.ent{grid-template-columns:8px 1fr auto}}
+
+/* Alerts page */
+.alert-cols>div{min-width:0}
+.silence{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:8px 4px;border-bottom:1px solid var(--line);font-size:13px}
+.silence .m{min-width:0;overflow-wrap:anywhere}
+.silence .d{color:var(--ink-2);font-size:13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.silence.ended .m{color:var(--ink-2)}
+.silence-form{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:14px}
+.silence-form summary{font-size:13px;font-weight:500;color:var(--ink-2);cursor:pointer}
+.silence-form[open] summary{margin-bottom:12px}
+.frow{display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.frow label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-2)}
+.frow label input,.frow label select{flex:1}
+form.inl{display:inline;margin:0}
+.ev{padding:8px 4px;border-bottom:1px solid var(--line);font-size:13px}
+.ev .m em{color:var(--ink-2);font-style:normal;font-size:12px}
+.ev.page .m em{color:var(--bad)} .ev.ok .m em{color:var(--good)}
+
+/* Buttons */
+.btn{border:1px solid var(--control-line);border-radius:var(--radius-control);padding:6px 12px;font-size:13px;background:var(--surface);white-space:nowrap}
+.btn:hover{background:var(--recessed)}
+.btn:active{background:var(--line)}
+.btn:disabled{opacity:.6;cursor:progress}
+.btn.primary{background:var(--primary-bg);color:var(--primary-ink);border-color:var(--primary-bg)}
+.btn.primary:hover{opacity:.85}
+.acked-line{font-size:13px;color:var(--ink-2);white-space:nowrap} /* not a green button */
+
+/* the fleet card — the home stage (the rail is the feed) */
+.fleetcard .m{margin:0 0 8px;color:var(--ink-2);font-size:13px}
+.fleetcard .item{padding:10px 0}
+.fleetcard .item:first-of-type{padding-top:0}
+.fleetcard .item:last-child{border-bottom:0;padding-bottom:0}
+
+/* summary card: one weighted action per screen */
+.pill{display:inline-block;border:1px solid var(--line);border-radius:var(--radius);padding:0 8px;font-size:12px;line-height:18px;color:var(--ink-2);white-space:nowrap}
+.sumcard .m{margin:0 0 4px;color:var(--ink-2);font-size:13px}
+/* headline + three stats + the actions. */
+.desc{margin:-4px 0 16px;color:var(--ink-2)}
+.deploy-pill{display:inline-block;border:1px dashed var(--warn);color:var(--warn-text);border-radius:var(--radius-chip);padding:0 8px;font-size:12px;line-height:20px;white-space:nowrap}
+.sumtop{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.headline{font-family:var(--font-display);font-size:16px;font-weight:600;color:var(--ink)}
+.headline.bad{color:var(--bad)} .headline.warn{color:var(--warn-text)} .headline.good{color:var(--good)}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 12px}
+.stat .k{color:var(--ink-2);font-size:12px}
+.stat .n{font-family:var(--font-display);font-size:22px;font-weight:600;letter-spacing:-0.02em;color:var(--ink)}
+.stat .n{white-space:nowrap}
+.stat .n.bad{color:var(--bad)} .stat .n.warn{color:var(--warn-text)} .stat .n.good{color:var(--good)}
+/* a window SLO line on the summary card. */
+.slo{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--radius-lg);font-size:13px}
+.slo .o{color:var(--ink-2)}
+.slo .c{font-weight:500}
+.slo.good .c{color:var(--good)} .slo.warn .c{color:var(--warn-text)} .slo.bad .c{color:var(--bad)}
+/* the stage strip and the source-freshness card. */
+.stages{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 12px}
+.stc{display:flex;flex-direction:column;gap:4px;min-width:56px;flex:1 1 56px;font-size:12px;color:var(--ink-2)}
+.stc i{display:block;height:8px;border-radius:var(--thumb-radius);background:var(--ghost)}
+.stc.ok i{background:var(--good)} .stc.partial i{background:var(--warn)} .stc.failed i{background:var(--bad)} .stc.skipped i{background:var(--line)}
+.card.fresh{margin-bottom:12px}
+.frow{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line);font-size:13px}
+.frow:last-child{border-bottom:0}
+.frow.stale{color:var(--warn-text);font-weight:500}
+.frow.more{color:var(--ink-2)}
+.sumcard .item{padding:10px 0}
+.sumcard .item:first-of-type{padding-top:0}
+.sumcard .item:last-child{border-bottom:0;padding-bottom:0}
+
+/* Scrubber: the one control */
+.scrub{background:var(--bg);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.scrub{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+@media (min-width:900px){.scrub{padding:10px 28px}}
+.scrub .row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:4px;flex-wrap:wrap}
+.scrub .now{font-weight:600;font-size:15px}
+.scrub .now .live{color:var(--good);font-weight:500;font-size:12px;margin-left:6px}
+.win{color:var(--ink-2);font-size:13px;display:flex;gap:2px}
+.win button{color:var(--ink-2);padding:4px 8px;border-radius:var(--radius-control)}
+.win button.on{color:var(--ink);font-weight:500;background:var(--recessed)}
+.scrub .win button[data-compare]{margin-left:8px}
+.track{position:relative;height:44px;touch-action:none;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+.track svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* Phone: the bar stops 50 px from each edge, clear of the case (owner, 2 Oct). */
+@media (max-width:899px){.track{margin:0 36px}}
+/* 44 px hit areas on a phone; only the badge grows visibly. */
+@media (max-width:899px){
+  .theme{min-width:44px;min-height:44px}
+  .crumbs a{display:inline-block;padding:13px 4px;margin:-13px 0} .alert-item .actions .btn{min-height:44px}
+}
+/* the skip link shows only when focused. */
+.skip{position:absolute;left:8px;top:-60px;z-index:40;background:var(--surface);border:2px solid var(--accent);border-radius:var(--radius-control);padding:8px 12px;font-size:13px}
+.skip:focus{top:8px}
+/* the health strip, deploy ticks muted, end stops. */
+.track .fire.page{fill:var(--bad)} .track .fire.warn{fill:var(--warn)} .track .fire.acked{fill:var(--ghost)}
+.track .base{stroke:var(--control-line);stroke-width:1}
+.track .stop{stroke:var(--ink-2);stroke-width:2;stroke-linecap:round}
+.track .stop.now{stroke:var(--accent);stroke-width:3}
+.track .deploy{stroke:var(--ink-2);stroke-width:1.5;stroke-dasharray:2 3}
+.track .deploydot{fill:var(--ink-2)}
+.deployline{stroke:var(--ink-2);stroke-width:1;opacity:.55}
+.track .thumb{stroke:var(--ink);stroke-width:2}
+.track .thumbfill{fill:var(--accent);opacity:.14}
+.track text{font-size:11px;fill:var(--ink-2);font-family:var(--font-mono)}
+.hint{color:var(--ink-2);font-size:12px;margin-top:4px}
+
+.empty{color:var(--ink-2);padding:20px 0;text-align:center}
+
+/* layer tabs and the logs layer (patterns, then raw lines). */
+/* the tabs' rule is an inner border (no overhang scrollbar). */
+.layers{display:flex;gap:4px;margin:16px 0 8px;border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none}
+.layers::-webkit-scrollbar{display:none}
+/* the logs pane's cards stack with the same 12px gap as the chart grid */
+section[data-pane] > .card + .card{margin-top:12px}
+.layers button{padding:8px 12px;color:var(--ink-2);border-bottom:2px solid transparent;flex:none;font-size:13px}
+.layers button.on{color:var(--ink);border-color:var(--ink)}
+.pattern{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}
+.pattern:last-child{border:0}
+.pattern .n{font-weight:600;min-width:32px;text-align:right}
+.pattern .n.bad{color:var(--bad)}
+.pattern .n.warn{color:var(--warn-text)}
+.pattern .m{font-family:var(--font-mono);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pattern .d{color:var(--ink-2);font-size:12px}
+.pattern .d.up{color:var(--bad)}
+/* the overview's quiet "logs →" link */
+.logslink{display:block;text-align:right;margin:8px 0 0;font-size:13px;color:var(--ink-2)}
+.logslink:hover{color:var(--ink)}
+.log{font-family:var(--font-mono);font-size:12px;line-height:1.5}
+.log .row{display:grid;grid-template-columns:64px 44px 1fr;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
+.log .row:last-child{border:0}
+.log .lv{color:var(--ink-2)}
+.log .lv.error{color:var(--bad)}
+.log .lv.warn{color:var(--warn-text)}
+/* the Logs search box */
+.ls form{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.ls .win{flex-wrap:wrap}
+.ls label,.ls a,.ls p{color:var(--ink-2);font-size:13px}
+.ls label{font-size:14px;font-weight:500}
+.ls input{flex:1 1 280px;min-height:36px}
+.ls p{margin:10px 0 0}
+.ls p.bad{color:var(--bad)}
+mark{background:var(--recessed);color:inherit}
+.log .msg{overflow-wrap:anywhere}
+
+/* Small screens */
+@media (max-width:899px){
+  .navtabs a[href="/"],.navtabs .enttab,.user{display:none}
+  /* search behind an icon, a slimmer time panel. */
+  .searchbtn{display:inline-flex}
+  .brand .word{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} /* the bird alone, still named */
+  .navtabs a{padding:0 8px}
+  main .askrow:not(.open){display:none}
+  .scrub,main.split .scrub{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+  .scrub .row{margin-bottom:0}
+  .scrub .now{font-size:13px}
+  .win{font-size:12px}
+  .win button{position:relative;padding:2px 6px}
+  .win button::after{content:"";position:absolute;inset:-12px -2px} /* a 44 px hit area, not a bigger look */
+  .track{height:32px}
+  #scrubHint{display:none}
+  .stat .n{font-size:22px;white-space:normal} /* three stats share a phone's width */
+  h1,.headline{overflow-wrap:anywhere}
+}
+
+/* the metrics sheet: full screen on a phone, a drawer from 900 px; no shadows. */
+.card h2 .hv{display:flex;align-items:baseline;gap:8px;position:relative}
+/* a 32×32 tap target, looking unchanged. */
+.cardmenu{color:var(--ink-2);font-size:16px;line-height:16px;padding:8px 4px;min-width:32px;min-height:32px;text-align:center;border-radius:var(--radius-control)}
+.cardmenu:hover,.cardmenu:focus-visible{background:var(--recessed);color:var(--ink)}
+.menu{position:absolute;right:0;top:24px;z-index:5;display:flex;flex-direction:column;min-width:200px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:4px}
+.menu button{text-align:left;padding:8px 12px;border-radius:var(--radius-control);font-size:13px;color:var(--ink)}
+.menu button:hover,.menu button:focus-visible{background:var(--recessed)}
+.addmetric{display:block;width:100%;margin:12px 0 0;padding:12px 16px;border:1px dashed var(--control-line);border-radius:var(--radius-card);color:var(--ink-2);font-size:13px;text-align:center}
+.addmetric:hover,.addmetric:focus-visible{color:var(--ink);border-color:var(--ink)}
+.sheet{position:fixed;inset:0;z-index:20;background:color-mix(in srgb, var(--ink) 30%, transparent);display:flex;justify-content:flex-end}
+.sheet[hidden]{display:none}
+.sheet-panel{background:var(--surface);width:100%;height:100%;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+@media (min-width:900px){.sheet-panel{width:440px;border-left:1px solid var(--line)}}
+body.sheet-open{overflow:hidden}
+.sheet-h{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sheet-h h2{margin:0;font-size:16px;font-weight:600}
+.pick-search{width:100%;padding:8px 12px;border:1px solid var(--control-line);border-radius:var(--radius-control);background:var(--bg);color:var(--ink);font:inherit;font-size:15px}
+@media (max-width:899px){.pick-search,.frow input,.frow select,.ls input{font-size:16px}}
+.pick-h{font-size:13px;font-weight:500;color:var(--ink-2);margin:8px 0 4px}
+.pick-row{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;padding:8px 12px;border-radius:var(--radius-control);border-bottom:1px solid var(--line)}
+.pick-row:hover,.pick-row:focus-visible{background:var(--recessed)}
+.pick-row[hidden]{display:none}
+.pick-row .t{font-weight:500}
+.pick-row .s{font-size:12px;color:var(--ink-2);overflow-wrap:anywhere}
+.pick-row.pinned .t{color:var(--ink-2)}
+.pick-fam summary{cursor:pointer;padding:8px 4px;font-size:13px;color:var(--ink)}
+.pick-fam[hidden]{display:none}
+.pick-preview{border:1px solid var(--line);border-radius:var(--radius-lg);padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.pick-ph{display:flex;justify-content:space-between;gap:12px}
+.pick-ph .v{font-weight:600}
+.pick-spark{width:100%;height:48px}
+.pick-q code{font-size:12px;overflow-wrap:anywhere}
+.pick-scope{display:flex;gap:16px;font-size:13px}
+.warnline{color:var(--warn-text)}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;background:var(--ink);color:var(--surface);border-radius:var(--radius-popover);font-size:13px;max-width:calc(100vw - 32px)}
+.toast[hidden]{display:none}
+.toast .btn{background:transparent;color:var(--surface);border-color:var(--surface)}
+.toml{font-family:var(--font-mono);font-size:12px;white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-lg);padding:12px}
+/* Text for screen readers only (the live region #say). */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Touch: small controls get a larger invisible tap area. */
+@media (pointer:coarse){
+  .win button,.cardmenu,.legend .lg.lvl{position:relative}
+  .win button::after{content:"";position:absolute;inset:-9px -2px}
+  .cardmenu::after{content:"";position:absolute;inset:-6px}
+  .legend .lg.lvl::after{content:"";position:absolute;inset:-6px -4px}
+}
+/* Forced colours would erase the severity marks. */
+@media (forced-colors:active){.item .bar,.badge-link .count,.stc i,.track .fire{forced-color-adjust:none}}

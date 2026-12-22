@@ -1,0 +1,8 @@
+[book]
+title = "Curlew"
+description = "Monitoring and alerting for a small fleet, over the Prometheus and VictoriaLogs you already run"
+language = "en"
+src = "src"
+
+[output.html]
+git-repository-url = "https://github.com/aggress/curlew"

@@ -1,0 +1,18 @@
+{# the feed section ("Needs you" + "Last 24 h"); also served alone
+   by /feed?at= so the scrubber can swap it in when the cursor settles. -#}
+<section class="railsec" id="sec-events" data-at="{% if feed_at_ts %}{{ feed_at_ts }}{% else %}live{% endif %}">
+<div class="feed-h"><h2>Needs you</h2><span>{% if feed_at %}at {{ feed_at }}{% else %}updated {{ generated_ago }}{% endif %}</span></div>
+{% for item in feed %}{% include "partials/feed_item.html" %}{% else %}
+<div class="empty">Quiet. Nothing needs you.</div>
+{% endfor %}
+{% if feed_acked %}
+<button class="morebtn" data-acked aria-expanded="false">{{ feed_acked.line }}</button>
+{% for item in feed_acked.rows %}{% include "partials/feed_item.html" %}{% endfor %}
+{% endif -%}
+<a class="phonelink" href="/alerts">Alerts and silences</a>
+{% if feed_rest|length %}
+<h2 class="list-h" id="tier-rest">Last 24 h</h2>
+{% for item in feed_rest %}{% include "partials/feed_item.html" %}{% endfor %}
+{% if feed_more %}<button class="morebtn" data-more>+ {{ feed_more }} more</button>{% endif %}
+{% endif %}
+</section>

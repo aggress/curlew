@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Writes CRATE_NOTICES.md: the licence texts of the crates in the release binaries, from Cargo.lock. Needs
+# cargo-about 0.9.3 (`cargo install --locked --features cli cargo-about@0.9.3`). `--check` fails if the file is stale.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out=$(mktemp)
+trap 'rm -f "$out"' EXIT
+cargo about generate --locked --fail -o "$out" about.hbs
+if [[ ${1:-} == --check ]]; then
+    cmp -s "$out" CRATE_NOTICES.md || { echo "CRATE_NOTICES.md is stale: run scripts/notices" >&2; exit 1; }
+else
+    cp "$out" CRATE_NOTICES.md
+fi

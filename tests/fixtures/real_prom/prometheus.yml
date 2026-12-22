@@ -1,0 +1,22 @@
+# Scrape config for the real-Prometheus test job.
+# Two jobs: `node` (a host job, so discovery treats its instance as a host)
+# and `scorer` (carries a service label, so it is discovered as a service).
+# `instance` is pinned via static labels: the catalog queries for
+# `web1:<port>` shape and the host-identity path resolves `web1` through
+# node_uname_info.
+global:
+  scrape_interval: 2s
+  evaluation_interval: 2s
+
+scrape_configs:
+  - job_name: node
+    static_configs:
+      - targets: ["127.0.0.1:19098"]
+        labels:
+          instance: "web1:9100"
+  - job_name: scorer
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["127.0.0.1:19099"]
+        labels:
+          instance: "scorer:8080"

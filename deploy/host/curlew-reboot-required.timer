@@ -1,0 +1,12 @@
+[Unit]
+Description=Refresh node_reboot_required for Curlew every 10 minutes
+
+[Timer]
+# One refresh shortly after boot, then every 10 minutes; Persistent=true
+# catches up a missed run if the host was off.
+OnBootSec=1min
+OnUnitActiveSec=10min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

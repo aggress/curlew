@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+{% block rail %}{% include "partials/rail.html" %}{% endblock %}
+{% block content %}
+{% if fleet_ok %}<div class="card fleetcard"><h2>Fleet <span class="v">ok</span></h2><p class="m">{{ fleet_ok }}</p></div>{% endif %}
+{# the breadcrumb is the only navigation — #}
+{# kind / name, and for a service on a host, a link back to it. #}
+<nav class="crumbs" aria-label="Breadcrumbs"><ol><li><a href="/">fleet</a></li><li>{{ entity.kind }}</li><li aria-current="page">{{ entity.name }}</li>{% if entity.host %}<li>on <a href="/entity/{{ entity.host }}">{{ entity.host }}</a></li>{% endif %}</ol></nav>
+<h1>{{ entity.name }} <span class="kind">{{ entity.kind }}</span></h1>
+{# one-line description + deploy pill beside it. #}
+{% if entity.desc or deploy or entity.last_seen %}<p class="desc">{% if entity.desc %}{{ entity.desc }} · {% endif %}{% if deploy %}<span class="deploy-pill">deployed{% if deploy.label %} {{ deploy.label }}{% endif %} at {{ deploy.when }}</span>{% endif %}{% if entity.last_seen %}{% if deploy %} · {% endif %}<span class="lastseen">last seen {{ entity.last_seen }}</span>{% endif %}</p>{% endif %}
+{% if landing %}
+<div class="item {{ landing.sev }} landing{% if landing.acked %} acked{% endif %}">
+  <span class="bar"></span>
+  <div class="body"><div class="t">{{ landing.title }}</div>
+  <div class="s">{{ landing.support }}</div></div>
+  <span class="when">{{ landing.when }}</span>
+</div>
+{% endif %}{% if ack_rule %}<form id="ackf" hidden method="post" action="/alerts/{{ ack_rule }}/{{ entity.name }}/ack" data-fail="/entity/{{ entity.name }}?ackfail={{ ack_rule }}"><input type="hidden" name="token"></form>{% endif %}
+{% if entity.stale %}
+<div class="banner">{% if entity.produced %}Telemetry last produced at {{ entity.produced }} — charts and alerts hold the values from then.{% else %}Data for this entity is stale or missing — charts show the last known values.{% endif %}</div>
+{% endif %}
+<div class="card sumcard">
+  {# the one card that matters — headline, three
+     stats, then the alerts with the page's only weighted action. #}
+  <div class="sumtop"><span class="m">{% if sched %}Scheduled runs{% elif entity.kind == "host" %}Host health{% else %}Service health{% endif %}</span><span class="headline {{ headline.tone }}">{{ headline.text }}</span></div>
+  {% if stats and sched %}
+  <div class="stat">
+    {% for st in stats %}<div><div class="k">{{ st.k }}</div><div class="n {{ st.tone }}">{{ st.n }}</div></div>{% endfor %}
+  </div>
+  {% endif %}
+  {% for s in slos %}
+  {# the window SLO, in days. #}
+  <div class="slo {{ s.tone }}"{% if s.note %} title="{{ s.note }}"{% endif %}><span class="o">{{ s.objective }}</span><span class="c">{{ s.count }} · {{ s.budget }}</span></div>
+  {% endfor %}
+  {% if stages %}
+  {# the stage strip — one cell per stage, coloured by status. #}
+  <div class="stages" role="group" aria-label="last run stages">
+    {# only a stage that is not ok shows its name; every cell keeps one for screen readers. #}
+    {% for s in stages %}<span class="stc {{ s.st }}" role="img" aria-label="{{ s.name }}: {{ s.st }}" title="{{ s.name }}: {{ s.st }}"><i></i>{% if s.st != "ok" %}{{ s.name }}{% endif %}</span>{% endfor %}
+  </div>
+  {% endif %}
+  {% for a in sum_alerts %}
+  <div class="item {{ a.sev }}">
+    <span class="bar"></span>
+    <div class="body">
+      <div class="t">{{ a.summary }}</div>
+      <div class="s">{% if a.desc %}{{ a.desc }} · {% endif %}{{ a.state }} since {{ a.since_clock }} ({{ a.when }}){% if a.value_fmt != '—' and a.value_fmt not in a.summary %} · {{ a.value_fmt }}{% endif %}</div>
+    </div>
+    <div class="actions">
+      {% if a.state == 'firing' %}
+      <form method="post" action="/alerts/{{ a.rule_id }}/{{ a.entity }}/ack" class="inl">
+        {# one primary per screen (the most severe firing alert);
+           info is never it. #}
+        <button class="btn{% if a.primary %} primary{% endif %}" type="submit" aria-label="Acknowledge: {{ a.summary }}">Acknowledge</button>
+      </form>
+      {% if a.silenceable %}
+      <form method="post" action="/silences" class="inl">
+        <input type="hidden" name="rule_id" value="{{ a.rule_id }}">
+        <input type="hidden" name="entity" value="{{ a.entity }}">
+        <input type="hidden" name="duration" value="14400">
+        <button class="btn" type="submit" aria-label="Silence 4 h: {{ a.summary }}">Silence 4 h</button>
+      </form>
+      {% endif %}
+      {% else %}
+      <span class="acked-line">Acknowledged at {{ a.acked_at }}</span>
+      {% endif %}
+    </div>
+  </div>
+  {% else %}
+  {% if not has_acked %}<p class="m">All clear — nothing firing for {{ entity.name }}.</p>{% endif %}
+  {% endfor %}
+</div>
+{# layers as a tab strip — only layers that can
+   have content: overview always, logs only with a logs backend, services
+   for hosts. The badge carries the error count (JS, later round). #}
+<div class="layers" id="layers" role="tablist" aria-label="{{ entity.name }} views">
+  <button type="button" role="tab" aria-selected="true" class="on" data-layer="overview" id="tab-overview" aria-controls="pane-overview">Overview</button>
+  {% if logs_on %}<button type="button" role="tab" aria-selected="false" tabindex="-1" data-layer="logs" id="tab-logs" aria-controls="pane-logs">Logs <span class="tbadge" hidden></span></button>{% endif %}
+  {% if entity.kind == "host" %}<button type="button" role="tab" aria-selected="false" tabindex="-1" data-layer="services" id="tab-services" aria-controls="pane-services">Services</button>{% endif %}
+</div>
+{% if sources and sources.rows %}
+<div class="card fresh">
+  <h2>Source freshness <span class="v">fresh within {{ sources.within }}</span></h2>
+  {% for r in sources.rows %}<div class="frow{% if r.stale %} stale{% endif %}"><span>{{ r.name }}</span><span>{{ r.ago }}</span></div>{% endfor %}
+  {% if sources.more_stale %}<div class="frow stale more"><span>{{ sources.more_stale }} more stale</span></div>{% endif %}
+  {% if sources.more %}<div class="frow more"><span>{{ sources.more }} more, all fresh</span></div>{% endif %}
+</div>
+{% endif %}
+<section data-pane="overview" id="pane-overview" role="tabpanel" aria-labelledby="tab-overview">
+{% if panels %}
+{# One key for every chart; a lines panel keeps
+   its own legend of labels. The marker item only when a chart has one. #}
+<div class="legend key"><span class="lg now">now</span>{% if chart_marks %}<span class="lg dep">{% if entity.kind == "host" %}change{% else %}deploy{% endif %}</span>{% endif %}<span class="lg ghost">yesterday</span></div>
+<div class="grid two">
+{% for p in panels %}{% if p.has_data or p.left_out %}
+<div class="card" data-panel-id="{{ p.menu_id }}">
+  <h2><span>{{ p.title }}</span> <span class="hv"><span class="v {{ p.tone }}">{{ p.current_fmt }}</span><button class="cardmenu" type="button" aria-label="Options for {{ p.title }}" data-panel="{{ p.menu_id }}" data-title="{{ p.title }}">⋯</button></span></h2>
+  {% if p.left_out %}<p class="skipped">{{ left_out }} <code>curlew doctor</code> shows where they went.</p>{% else %}<div class="chart-slot" data-panel="{{ p.id }}">{{ p.svg|safe }}</div>{% endif %}
+  {% if p.lines %}
+  {# a lines panel's legend is its labels, in line
+     order; the swatch carries the line's shade; tapping highlights. #}
+  <div class="legend">
+  {% for l in p.lines %}<button type="button" class="lg lvl{% if l.label == 'other' %} other{% endif %}" data-label="{{ l.label }}" aria-pressed="false" style="--sh:{{ l.op }}">{{ l.label }}<span class="lv"></span></button>
+  {% endfor %}</div>
+  {% endif %}
+</div>
+{% endif %}{% endfor %}
+</div>
+{% if nodata %}<p class="m">{{ nodata }}</p>{% endif %}
+{% else %}
+<div class="empty">No panels available — the metrics backend has not reported data yet.</div>
+{% endif %}
+{# one "logs →" link per chart section where the join is
+   honest — the overview's grid leads to this entity's logs. #}
+{% if logs_on %}<a class="logslink" href="?l=logs" data-goto-layer="logs">logs →</a>{% endif %}
+{# the Changes card — after the
+   charts, before "+ Add a metric"; only when there is something to show.
+   The trimmed tags keep the line out of the output when the card is
+   absent, so the page (and the snapshot) is unchanged without it. #}
+{%- if changes %}
+<div class="card changes">
+  <h2><span>Changes</span> <span class="v">{{ changes_count }}</span></h2>
+  {% for c in changes %}
+  <div class="chg{% if c.warn %} warn{% endif %}"><span class="t">{{ c.sentence }}</span><span class="when">{{ c.clock }}</span></div>
+  {% endfor %}
+  {% if changes_more > 0 %}<div class="chgmore">+ {{ changes_more }} more</div>{% endif %}
+</div>
+{%- endif -%}
+{# the Units card — the service's
+   matched units and expected timers, or the host's failed units, from the
+   same data the units rules read. The poller sets it only on a full pass,
+   so "all running" never appears on missing data. #}
+{%- if units %}
+<div class="card units">
+  <h2><span>Units</span> <span class="v {{ units.tone }}">{{ units.status }}</span></h2>
+  {% for r in units.rows %}
+  <div class="chg{% if units.tone == "bad" %} bad{% elif units.tone == "warn" %} warn{% endif %}"><span class="t">{{ r.t }}</span>{% if r.journal and r.journal.at %}<span class="when">{{ r.journal.clock }}</span>{% endif %}</div>
+  {#- the failed run's captured journal, closed. #}
+  {%- if r.journal and r.journal.error %}
+  <div class="chg"><span class="t nojournal">No captured journal: the capture failed ({{ r.journal.error }}).</span></div>
+  {%- elif r.journal %}
+  <details class="journal"><summary>Journal of that run · {{ r.journal.n }} lines, {{ r.journal.redacted }} redacted</summary>
+  <p class="note">Captured {{ r.journal.at }}{% if r.journal.result %}: {{ r.journal.result }}{% endif %}{% if r.journal.exit_status %}, status {{ r.journal.exit_status }}{% endif %}. Secrets are redacted before the lines are shown; the lines are the program's own text.</p>
+  <div class="log">{% for l in r.journal.lines %}<div class="row"><span>{{ l.t }}</span><span class="lv {{ l.lv }}">{{ l.lv }}</span><span class="msg">{{ l.m }}</span></div>{% endfor %}</div>
+  </details>
+  {%- elif r.failed %}
+  <div class="chg"><span class="t nojournal">No captured journal for this run.</span></div>
+  {%- endif %}
+  {% else %}
+  <div class="chg"><span class="t">{{ units.summary }}</span></div>
+  {% endfor %}
+</div>
+{%- endif -%}
+{# the Facts card — the service's
+   newest status report's key/value facts (report_state). Values are
+   escaped: they come from the service, never markup. #}
+{%- if facts %}
+<div class="card facts">
+  <h2><span>{{ facts.title }}</span> <span class="v{% if facts.stale %} warn{% endif %}">{{ facts.age }}</span></h2>
+  {% if facts.stale_prose %}<p class="warnline">{{ facts.stale_prose }}</p>{% endif %}
+  {% if facts.note %}<p class="m">{{ facts.note }}</p>
+  {% else %}
+  {# one line; the list opens on a tap. #}
+  <details><summary>{{ facts.rows|length }} facts</summary><dl class="kv">
+  {% for r in facts.rows %}<dt>{{ r.key }}</dt><dd>{{ r.value }}</dd>{% endfor %}
+  </dl></details>
+  {% endif %}
+</div>
+{%- endif -%}
+{# the Jobs card — one sentence per declared job. The
+   poller omits a row for a job whose data is a gap, so the card never
+   reads "on time" on missing data. #}
+{%- if jobs %}
+<div class="card jobs">
+  <h2><span>Jobs</span> <span class="v {{ jobs.tone }}">{{ jobs.status }}</span></h2>
+  {% for r in jobs.rows %}
+  <div class="chg{% if r.warn %} warn{% endif %}"><span class="t">{{ r.sentence }}</span></div>
+  {% endfor %}
+</div>
+{%- endif -%}
+{# a quiet way to add a chart — never the page's primary. #}
+<button class="addmetric" type="button" id="addMetric" data-entity="{{ entity.name }}" data-kind="{{ entity.kind }}">+ Add a metric</button>
+<div class="sheet" id="picker" hidden>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+    <div class="sheet-h">
+      <h2 id="pickerTitle">Add a metric to {{ entity.name }}</h2>
+      <button class="btn" type="button" id="pickerClose">Close</button>
+    </div>
+    <input type="search" id="pickerSearch" class="pick-search" placeholder="Search: disk, network, swap…" autocomplete="off" aria-label="Search {{ entity.name }}'s metrics">
+    <p class="m" id="pickerBudget"></p>
+    <div id="pickerPreview" class="pick-preview" hidden></div>
+    <div id="pickerList" class="pick-list"><p class="m">Loading what {{ entity.name }} exports…</p></div>
+    <p class="m"><a href="/catalog">Catalog</a> — every chart and where it comes from.</p>
+  </div>
+</div>
+</section>
+{# the logs layer — patterns first (template, count,
+   level, first/last), then raw lines (time + level + message). The tab
+   names the services pane, so the services section's h2 goes with the move. #}
+{% if logs_on %}
+<section data-pane="logs" id="pane-logs" role="tabpanel" aria-labelledby="tab-logs" hidden data-entity="{{ entity.name }}">
+  {# text and level filters, run on the fetched lines like the MCP `logs` tool's. #}
+  <div class="card ls">
+    <form role="search" id="logSearch">
+      <label for="logQ">Search lines</label>
+      <input id="logQ" type="search" placeholder="text in the message" maxlength="200" autocomplete="off">
+      <div class="win" role="group" aria-label="Level">
+        <button type="button" data-level="">All</button>
+        <button type="button" data-level="error">Error</button>
+        <button type="button" data-level="warn">Warn and above</button>
+        <button type="button" data-level="info">Info and above</button>
+      </div>
+      <a href="?l=logs" id="logClear" hidden>Clear</a>
+    </form>
+    <p id="logSum" aria-live="polite" hidden></p>
+  </div>
+  <div class="card">
+    <h2><span id="patTitle">Patterns</span> <span class="v" id="patCount"></span></h2>
+    <div id="patterns"><div class="empty">Loading…</div></div>
+  </div>
+  <div class="card">
+    <h2>Lines <span class="v" id="lineCount"></span></h2>
+    <div class="log" id="logLines"></div>
+  </div>
+</section>
+{% endif %}
+{% if entity.kind == "host" %}
+<section data-pane="services" id="pane-services" role="tabpanel" aria-labelledby="tab-services" hidden>
+{% for s in services %}
+<a class="item{% if s.bad %} page{% elif s.warn %} warn{% else %} ok{% endif %}" href="/entity/{{ s.name }}">
+  <span class="bar"></span>
+  <div class="body"><div class="t">{{ s.name }} <span class="kind">{{ s.kind_label }}</span></div>
+  <div class="s">{% if s.desc %}{{ s.desc }}{% else %}{{ s.host_label }}{% endif %}</div></div>
+  <span class="when">{% if s.stale %}no data{% else %}seen {{ s.when }}{% endif %}</span>
+</a>
+{% else %}
+<div class="empty">No services run here.</div>
+{% endfor %}
+</section>
+{% endif %}
+{% endblock %}

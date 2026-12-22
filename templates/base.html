@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en" data-app="curlew" data-tz="{{ tz }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Curlew{% if title %} · {{ title }}{% endif %}</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+{# the look (a theme kit's, else the built-in one), then Curlew's own; kit-theme.js or theme.js sets data-theme before paint. #}
+{% if kit_v %}<link rel="stylesheet" href="/theme/kit.css?v={{ kit_v }}">
+{% else %}<link rel="stylesheet" href="/assets/plain.css?v={{ asset_v }}">
+{% endif %}<link rel="stylesheet" href="/assets/app.css?v={{ asset_v }}">
+{% if kit_v %}<script src="/theme/kit-theme.js?v={{ kit_v }}"></script>
+{% if apps %}<script src="/theme/apps.js" defer></script>
+{% endif %}<script src="/theme/kit.js?v={{ kit_v }}" defer></script>
+{% else %}<script src="/assets/theme.js?v={{ asset_v }}"></script>
+<script src="/assets/shell.js?v={{ asset_v }}" defer></script>
+{% endif %}<script src="/assets/app.js?v={{ asset_v }}" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to {% if entity %}{{ entity.name }}{% else %}the page{% endif %}</a>
+<div class="app">
+<header class="top">
+  {# the top bar: the bird and name go home, the chevron opens the kit's app menu. #}
+  <div class="brandwrap" data-house-switcher>
+    <a class="brand" href="/"><svg class="mark" viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><clipPath id="brand-c"><circle cx="32" cy="32" r="30"/></clipPath><circle fill="#2563EB" cx="32" cy="32" r="30"/><g clip-path="url(#brand-c)" fill="#FFFFFF"><path d="M10,64 C13,50 16,40 20,32 L33,31 C29,40 27,52 28,64 Z"/><circle cx="26" cy="26" r="9"/><path d="M33.50,22.60 Q46.15,21.50 56.50,47.00 Q43.99,27.74 33.50,27.40 Z"/></g><circle fill="#2563EB" cx="28.5" cy="23.5" r="1.7"/></svg><span class="word">Curlew</span></a>
+    {% if menu_domain %}
+    <button type="button" class="house-switcher-btn" data-house-switcher-btn aria-haspopup="menu" aria-expanded="false" aria-controls="switcher-menu" aria-label="Switch app"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4.5 6.25L8 9.75l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    {# the kit's script fills the menu from the deployment's app list; never add items here. #}
+    <div class="house-switcher-menu" id="switcher-menu" data-house-switcher-menu role="menu" aria-label="Switch app"></div>
+    {% endif %}
+  </div>
+  <nav class="navtabs" aria-label="Pages">
+    <a href="/"{% if nav == "fleet" %} aria-current="page"{% endif %}>Fleet</a>
+    {% if entity and not nav %}<a class="enttab" href="/entity/{{ entity.name }}" aria-current="page">{{ entity.name }}</a>{% endif %}
+    <a class="badge-link{% if alert_count %} hot{% endif %}" href="/alerts"{% if nav == "alerts" %} aria-current="page"{% endif %} aria-label="{{ alert_count }} {% if alert_count == 1 %}alert needs{% else %}alerts need{% endif %} you">Alerts <span class="count">{{ alert_count }}</span></a>
+    <a href="/catalog"{% if nav == "catalog" %} aria-current="page"{% endif %}>Catalog</a>
+  </nav>
+  <span class="flex1"></span>
+  {% if menu_user %}<span class="user">{{ menu_user }}</span>{% endif %}
+  {# on a phone the search row hides behind this icon. #}
+  <button type="button" class="searchbtn" aria-controls="askrow" aria-expanded="false" aria-label="Search"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12.5 12.5L17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  <button type="button" class="theme house-theme-btn" data-house-theme-toggle aria-label="Switch to dark theme"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.75a7.25 7.25 0 0 0 0 14.5z" fill="currentColor"/></svg></button>
+</header>
+<main{% if show_rail %} class="split"{% endif %}>
+  {# search sits under the top bar, over the rail and the page, so a phone's feed has it too. #}
+  <div class="askrow" id="askrow">
+  <form class="ask" id="ask" role="search">
+    <svg class="ask-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><line x1="10.5" y1="10.5" x2="14" y2="14"/></svg>
+    <input type="search" id="askInput" placeholder="Find: web-1, temperature, 14:35, -2h" maxlength="60"
+           aria-label="Search entities and series" autocomplete="off" spellcheck="false">
+  </form>
+  <small class="fleetsub">{{ brand_sub }}</small>
+  </div>
+  {% if show_rail %}
+  <aside class="rail" id="rail">{% block rail %}{% endblock %}</aside>
+  {% endif %}
+  <div class="stage" id="content" tabindex="-1">
+    {% if stale_banner %}
+    <div class="banner">{{ stale_banner }}</div>
+    {% endif %}
+    {% block content %}{% endblock %}
+    <footer class="foot">{{ build_line }}</footer>
+  </div>
+  {% if has_scrub %}
+  <div class="scrub">
+    <div class="row">
+      <span class="now" id="scrubNow">…</span>
+      <span class="win">
+        {# the 15 m / 1 h / 6 h detail window — one global
+           toggle ending at the cursor, for the logs layer. The charts keep
+           their fixed span; the buttons exist only with logs on. #}
+        {% if has_window %}<button data-w="15" class="on">15 m</button><button data-w="60">1 h</button><button data-w="360">6 h</button>{% endif %}
+        <button data-compare class="on" title="Show yesterday in the same window">compare</button>
+      </span>
+    </div>
+    <div class="track" id="track" role="slider" tabindex="0" aria-label="Time cursor"><svg id="trackSvg" aria-hidden="true"></svg></div>
+    <div class="hint" id="scrubHint">drag to travel · all charts follow</div>
+  </div>
+  {% endif %}
+  {% if show_rail %}
+  {# on a phone the bottom bar is the section
+     buttons, in thumb reach, under the scrubber: Feed (with the firing
+     count), the rail's present sections, and — where there is an
+     entity pane — the entity button, labelled with the entity's name. #}
+  <nav class="tabs" id="tabs" aria-label="Views" data-default="{{ tab_default }}">
+    <button data-tab="feed"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Feed{% if alert_count %} <span class="tbadge">{{ alert_count }}</span>{% endif %}</span></button>
+    {% if rail_hosts|length %}<button data-goto="sec-hosts"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 4h12v5H4zM4 11h12v5H4zM7 6.5h.01M7 13.5h.01" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Hosts</span></button>{% endif %}
+    {% if rail_services|length %}<button data-goto="sec-services"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 3h6v6H3zM11 3h6v6h-6zM3 11h6v6H3zM11 11h6v6h-6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Services</span></button>{% endif %}
+    {% if rail_jobs|length %}<button data-goto="sec-jobs"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M10 3a7 7 0 1 0 0 14a7 7 0 1 0 0-14M10 6v4l3 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Jobs</span></button>{% endif %}
+    {% if entity_tab_name %}<button data-tab="entity" aria-label="{{ entity_tab_name }} charts"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M2 15l5-6 4 3 7-8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>{{ entity_tab_name }}</span></button>{% endif %}
+  </nav>
+  {% else %}
+  {# On a phone the pages are here, not in the top bar. #}
+  <nav class="tabs pagetabs" aria-label="Pages">
+    <a href="/"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Feed{% if alert_count %} <span class="tbadge">{{ alert_count }}</span>{% endif %}</span></a>
+    <a href="/alerts"{% if nav == "alerts" %} aria-current="page"{% endif %}><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 14V9a5 5 0 0 1 10 0v5l1.5 2h-13zM8.5 18h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Alerts</span></a>
+    <a href="/catalog"{% if nav == "catalog" %} aria-current="page"{% endif %}><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 3h9l3 3v11H4zM7 8h6M7 11h6M7 14h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Catalog</span></a>
+  </nav>
+  {% endif %}
+</main>
+</div>
+{# action confirmation with Undo (survives the reload that follows). #}
+<p class="sr" id="say" role="status"></p>
+<div class="toast" id="toast" hidden><span id="toastText"></span><button class="btn" type="button" id="toastUndo">Undo</button></div>
+{% if has_scrub %}
+<script type="application/json" id="entity-data">{{ data_json|safe }}</script>
+{% endif %}
+</body>
+</html>
