@@ -1812,7 +1812,7 @@ fn a_module_id_a_url_would_misread_fails_the_load() {
     Config::load(&c).unwrap();
 }
 
-/// `[ui] theme_dir` is absolute, and `[ui] apps` needs it and must name a readable file, so `curlew check`
+/// `[ui] theme_dir` and `theme_fallback` are absolute, `theme_names` stay inside the kit, and `[ui] apps` needs it and must name a readable file, so `curlew check`
 /// refuses a typo before a restart.
 #[test]
 fn ui_theme_dir_is_absolute_and_apps_must_be_readable() {
@@ -1827,6 +1827,14 @@ fn ui_theme_dir_is_absolute_and_apps_must_be_readable() {
     refused(
         "[ui]\ntheme_dir = \"theme\"\n".into(),
         "[ui] theme_dir must be an absolute path",
+    );
+    refused(
+        "[ui]\ntheme_fallback = \"theme\"\n".into(),
+        "[ui] theme_fallback must be an absolute path",
+    );
+    refused(
+        "[ui]\ntheme_names = { css = \"../site.css\" }\n".into(),
+        "[ui] theme_names: \"../site.css\" is not a path inside",
     );
     let kit = format!("theme_dir = {:?}\n", dir.join("kit").display().to_string());
     let apps = format!("apps = {:?}\n", list.display().to_string());

@@ -437,12 +437,12 @@ async fn record_deploy(cfg: &Config, entity: &str, note: Option<&str>) -> anyhow
     poller::report_deploy(cfg, entity, note.unwrap_or("")).await
 }
 
-/// `[ui] theme_dir`'s kit; `config check` and `run` refuse one missing a file.
-fn load_kit(cfg: &Config) -> anyhow::Result<Option<theme::Kit>> {
-    cfg.ui
-        .theme_dir
+/// `[ui] theme_dir`'s kit; `config check` and `run` refuse one they can't read and have no fallback for.
+fn load_kit(cfg: &Config) -> anyhow::Result<Option<theme::KitSource>> {
+    let ui = &cfg.ui;
+    ui.theme_dir
         .as_deref()
-        .map(theme::Kit::load)
+        .map(|d| theme::KitSource::start(d, &ui.theme_names, ui.theme_fallback.as_deref()))
         .transpose()
 }
 

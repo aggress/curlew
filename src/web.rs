@@ -2,7 +2,7 @@ use std::net::{IpAddr, SocketAddr};
 use std::sync::Arc;
 
 use axum::extract::{ConnectInfo, Path, Query, RawQuery, Request, State};
-use axum::http::{header, StatusCode};
+use axum::http::{header, HeaderMap, StatusCode};
 use axum::middleware::Next;
 use axum::response::{Html, IntoResponse, Json, Response};
 use axum::routing::{get, post, post_service};
@@ -54,8 +54,8 @@ pub struct AppState {
     tera: Arc<Tera>,
     /// this app serves the `[sign_in]` socket, not `bind`.
     on_sign_in: bool,
-    /// `[ui] theme_dir`'s kit, read at start; None serves the built-in look.
-    kit: Option<Arc<crate::theme::Kit>>,
+    /// `[ui] theme_dir`'s kit; None serves the built-in look.
+    kit: Option<Arc<crate::theme::KitSource>>,
 }
 
 impl AppState {
@@ -136,7 +136,12 @@ impl AppState {
         }
     }
 
-    pub fn with_kit(mut self, kit: Option<crate::theme::Kit>) -> Self {
+    /// the kit to serve now (theme_dir is looked at again on each call).
+    fn kit(&self) -> Option<Arc<crate::theme::Kit>> {
+        self.kit.as_ref().map(|k| k.kit())
+    }
+
+    pub fn with_kit(mut self, kit: Option<crate::theme::KitSource>) -> Self {
         self.kit = kit.map(Arc::new);
         self
     }
@@ -653,7 +658,7 @@ fn render(
     // the kit's links and their ?v=; without a kit, the built-in look's.
     ctx.insert(
         "kit_v".into(),
-        serde_json::json!(state.kit.as_ref().map(|k| k.version.as_str())),
+        serde_json::json!(state.kit().map(|k| k.version.clone())),
     );
     ctx.insert(
         "apps".into(),
@@ -4061,20 +4066,12 @@ async fn theme_apps(State(state): State<AppState>) -> Response {
     }
 }
 
-/// The kit's files, as read at start; 404 without a kit. kit.css and kit.js are asked for as `?v=<kit version>`
-/// and then cached for a year; the fonts and birds kit.css names relative to itself, for a day.
-fn kit_resp(mime: &'static str, bytes: Option<&Vec<u8>>, versioned: bool) -> Response {
-    let Some(b) = bytes else {
-        return StatusCode::NOT_FOUND.into_response();
-    };
-    let cache = if versioned {
-        "public, max-age=31536000, immutable"
-    } else {
-        "max-age=86400"
-    };
+/// The kit's three files; 404 without a kit. They are asked for as `?v=<kit version>` and then cached for a year
+/// (another version's URL, from a page rendered before a kit switch, or none, is not cached).
+fn kit_resp(mime: &'static str, b: &[u8], cache: &'static str) -> Response {
     (
         [(header::CONTENT_TYPE, mime), (header::CACHE_CONTROL, cache)],
-        b.clone(),
+        b.to_vec(),
     )
         .into_response()
 }
@@ -4083,33 +4080,93 @@ async fn theme_file(
     Path(file): Path<String>,
     RawQuery(q): RawQuery,
 ) -> Response {
-    let Some(k) = &state.kit else {
+    let Some(k) = state.kit() else {
         return StatusCode::NOT_FOUND.into_response();
     };
-    let versioned = q.as_deref().and_then(|q| q.strip_prefix("v=")) == Some(k.version.as_str());
-    match file.as_str() {
-        "kit.css" => kit_resp("text/css; charset=utf-8", Some(&k.css), versioned),
-        "kit-theme.js" => kit_resp(
-            "text/javascript; charset=utf-8",
-            Some(&k.theme_js),
-            versioned,
-        ),
-        "kit.js" => kit_resp("text/javascript; charset=utf-8", Some(&k.js), versioned),
-        _ => StatusCode::NOT_FOUND.into_response(),
-    }
+    let cache = match q.as_deref().and_then(|q| q.strip_prefix("v=")) {
+        Some(v) if v == k.version => "public, max-age=31536000, immutable",
+        Some(_) => "no-cache",
+        None => "no-cache",
+    };
+    let (mime, bytes) = match file.as_str() {
+        "kit.css" => ("text/css; charset=utf-8", k.css()),
+        "kit-theme.js" => ("text/javascript; charset=utf-8", k.before_paint()),
+        "kit.js" => ("text/javascript; charset=utf-8", k.js()),
+        _ => return StatusCode::NOT_FOUND.into_response(),
+    };
+    kit_resp(mime, bytes, cache)
 }
-async fn theme_font(State(state): State<AppState>, Path(name): Path<String>) -> Response {
-    kit_resp(
+/// a font or bird the kit's stylesheet names relative to itself: no version in its URL, so it is revalidated by
+/// its sha256 (a kit switch with no restart must not leave a browser with the old kit's files).
+fn kit_part(
+    state: &AppState,
+    headers: &HeaderMap,
+    path: String,
+    ext: &str,
+    mime: &'static str,
+) -> Response {
+    let Some(k) = state.kit() else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    let (Some(b), Some(sum)) = (k.files.get(&path), k.sums.get(&path)) else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    if !path.ends_with(ext) {
+        return StatusCode::NOT_FOUND.into_response();
+    }
+    let etag = format!("\"{sum}\"");
+    let matched = headers
+        .get(header::IF_NONE_MATCH)
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|v| {
+            v.split(',')
+                .map(str::trim)
+                .any(|t| t == "*" || t.trim_start_matches("W/") == etag)
+        });
+    if matched {
+        return (
+            StatusCode::NOT_MODIFIED,
+            [
+                (header::ETAG, etag),
+                (header::CACHE_CONTROL, "no-cache".to_string()),
+            ],
+        )
+            .into_response();
+    }
+    (
+        [
+            (header::CONTENT_TYPE, mime.to_string()),
+            (header::CACHE_CONTROL, "no-cache".to_string()),
+            (header::ETAG, etag),
+        ],
+        b.clone(),
+    )
+        .into_response()
+}
+async fn theme_font(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Path(name): Path<String>,
+) -> Response {
+    kit_part(
+        &state,
+        &headers,
+        format!("fonts/{name}"),
+        ".woff2",
         "font/woff2",
-        state.kit.as_ref().and_then(|k| k.fonts.get(&name)),
-        false,
     )
 }
-async fn theme_bird(State(state): State<AppState>, Path(name): Path<String>) -> Response {
-    kit_resp(
+async fn theme_bird(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Path(name): Path<String>,
+) -> Response {
+    kit_part(
+        &state,
+        &headers,
+        format!("birds/{name}"),
+        ".svg",
         "image/svg+xml",
-        state.kit.as_ref().and_then(|k| k.birds.get(&name)),
-        false,
     )
 }
 

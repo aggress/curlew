@@ -242,9 +242,16 @@ pub struct UiConfig {
     /// IANA zone for server-rendered times (feed, cards, pill, next run);
     /// the browser shows its own local time, so set this to where you are.
     pub timezone: String,
-    /// An absolute folder holding a theme kit (kit.css, kit-theme.js, kit.js, fonts/, birds/) to use instead of the
-    /// built-in look, read at start: a missing kit.css, kit-theme.js or kit.js refuses it. Unset: the built-in look.
+    /// An absolute folder holding a theme kit (kit.css, kit-theme.js, kit.js, fonts/, birds/, and a SHA256SUMS
+    /// that lists and checks them) to use instead of the built-in look. A plain folder is read once, at start. A
+    /// folder behind a link a deploy switches needs the SHA256SUMS: a new target is read on the next request, whole
+    /// or not at all. At start a kit it can't read refuses it, unless
+    /// `theme_fallback` is set. Unset: the built-in look.
     pub theme_dir: Option<std::path::PathBuf>,
+    /// The kit's own names for its stylesheet, before-paint script and script, when they aren't kit.*.
+    pub theme_names: ThemeNames,
+    /// An absolute folder with a kit in Curlew's names, served when `theme_dir`'s can't be read at start.
+    pub theme_fallback: Option<std::path::PathBuf>,
     /// The kit's app list, a script served at /theme/apps.js for the top bar's app menu and read per request, so
     /// an edit needs no restart. Used only with `theme_dir`. Unset: no menu.
     #[serde(alias = "house_apps")] // the 0.9 name, accepted for one release
@@ -256,7 +263,39 @@ impl Default for UiConfig {
         Self {
             timezone: "UTC".into(),
             theme_dir: None,
+            theme_names: ThemeNames::default(),
+            theme_fallback: None,
             apps: None,
+        }
+    }
+}
+
+/// A path inside a kit's folder: relative, with no `..`.
+pub fn is_inside(p: &str) -> bool {
+    !p.is_empty()
+        && std::path::Path::new(p)
+            .components()
+            .all(|c| matches!(c, std::path::Component::Normal(_)))
+}
+
+/// `[ui] theme_names`: paths inside the kit's folder.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct ThemeNames {
+    /// The stylesheet, served at /theme/kit.css.
+    pub css: String,
+    /// The script run before paint (it picks the theme), served at /theme/kit-theme.js.
+    pub before_paint: String,
+    /// The script (top bar, menus), served at /theme/kit.js.
+    pub js: String,
+}
+
+impl Default for ThemeNames {
+    fn default() -> Self {
+        Self {
+            css: "kit.css".into(),
+            before_paint: "kit-theme.js".into(),
+            js: "kit.js".into(),
         }
     }
 }
@@ -2098,6 +2137,21 @@ impl Config {
             .is_some_and(|p| !p.is_absolute())
         {
             anyhow::bail!("[ui] theme_dir must be an absolute path");
+        }
+        if self
+            .ui
+            .theme_fallback
+            .as_deref()
+            .is_some_and(|p| !p.is_absolute())
+        {
+            anyhow::bail!("[ui] theme_fallback must be an absolute path");
+        }
+        let n = &self.ui.theme_names;
+        if let Some(bad) = [&n.css, &n.before_paint, &n.js]
+            .into_iter()
+            .find(|p| !is_inside(p))
+        {
+            anyhow::bail!("[ui] theme_names: {bad:?} is not a path inside the kit's folder");
         }
         if let Some(p) = &self.ui.apps {
             std::fs::File::open(p)

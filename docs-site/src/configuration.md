@@ -161,8 +161,19 @@ presentation settings.
 | Key | Type | Default | Description |
 |---|---|---|---|
 | `timezone` | string | `"UTC"` | IANA zone for server-rendered times (feed, cards, pill, next run); the browser shows its own local time, so set this to where you are. |
-| `theme_dir` | `std::path::PathBuf` | unset | An absolute folder holding a theme kit (kit.css, kit-theme.js, kit.js, fonts/, birds/) to use instead of the built-in look, read at start: a missing kit.css, kit-theme.js or kit.js refuses it. Unset: the built-in look. |
+| `theme_dir` | `std::path::PathBuf` | unset | An absolute folder holding a theme kit (kit.css, kit-theme.js, kit.js, fonts/, birds/, and a SHA256SUMS that lists and checks them) to use instead of the built-in look. A plain folder is read once, at start. A folder behind a link a deploy switches needs the SHA256SUMS: a new target is read on the next request, whole or not at all. At start a kit it can't read refuses it, unless `theme_fallback` is set. Unset: the built-in look. |
+| `theme_fallback` | `std::path::PathBuf` | unset | An absolute folder with a kit in Curlew's names, served when `theme_dir`'s can't be read at start. |
 | `apps` | `std::path::PathBuf` | unset | The kit's app list, a script served at /theme/apps.js for the top bar's app menu and read per request, so an edit needs no restart. Used only with `theme_dir`. Unset: no menu. |
+
+## `[ui.theme_names]`
+
+`[ui] theme_names`: paths inside the kit's folder.
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `css` | string | `"kit.css"` | The stylesheet, served at /theme/kit.css. |
+| `before_paint` | string | `"kit-theme.js"` | The script run before paint (it picks the theme), served at /theme/kit-theme.js. |
+| `js` | string | `"kit.js"` | The script (top bar, menus), served at /theme/kit.js. |
 
 ## `[catalog]`
 

@@ -77,7 +77,8 @@ fn harness_cfg(cfg: config::Config) -> Harness {
 fn harness_kit(cfg: config::Config) -> Harness {
     let dir = tmp::TmpDir::new("web-kit");
     write_kit(&dir.join("kit"));
-    harness_with(cfg, Some(theme::Kit::load(&dir.join("kit")).unwrap()))
+    let kit = theme::KitSource::start(&dir.join("kit"), &Default::default(), None).unwrap();
+    harness_with(cfg, Some(kit))
 }
 
 /// A small kit as a deploy installs it: kit.css, kit-theme.js, kit.js, a font with its licence and a bird.
@@ -97,7 +98,7 @@ fn write_kit(dir: &std::path::Path) {
     }
 }
 
-fn harness_with(cfg: config::Config, kit: Option<theme::Kit>) -> Harness {
+fn harness_with(cfg: config::Config, kit: Option<theme::KitSource>) -> Harness {
     let dir = tmp::TmpDir::new("web");
     let db = Arc::new(db::Db::open(&dir.join("curlew.db")).unwrap());
     let cfg = Arc::new(cfg);
@@ -3639,6 +3640,7 @@ async fn header_carries_the_badge_before_the_name_and_serves_the_favicon() {
 // at its version, and the kit's fonts and birds are served by file name, any other name a 404.
 #[tokio::test]
 async fn theme_kit_replaces_the_built_in_look_when_set() {
+    use sha2::Digest;
     let h = harness();
     publish_empty_fleet(&h.cache);
     let (_, body) = get(&h, "/").await;
@@ -3698,6 +3700,19 @@ async fn theme_kit_replaces_the_built_in_look_when_set() {
         resp.headers()["cache-control"],
         "public, max-age=31536000, immutable"
     );
+    // a page rendered before a kit switch asks for the old version: served the new kit, not cached.
+    let resp = h
+        .app
+        .clone()
+        .oneshot(
+            Request::get("/theme/kit.css?v=0000000000000000")
+                .header("host", "localhost")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(resp.headers()["cache-control"], "no-cache");
     assert_eq!(
         get(&h, "/theme/kit.js").await,
         (StatusCode::OK, "/* kit */\n".to_string())
@@ -3706,6 +3721,48 @@ async fn theme_kit_replaces_the_built_in_look_when_set() {
         get(&h, "/theme/fonts/face-latin.woff2").await,
         (StatusCode::OK, "wOF2".to_string())
     );
+    // fonts and birds have no version in their URL: revalidated by their sha256, never kept for a day.
+    let etag = format!("\"{}\"", &hex::encode(sha2::Sha256::digest(b"wOF2"))[..16]);
+    let resp = h
+        .app
+        .clone()
+        .oneshot(
+            Request::get("/theme/fonts/face-latin.woff2")
+                .header("host", "localhost")
+                .header("if-none-match", &etag)
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(resp.status(), StatusCode::NOT_MODIFIED);
+    assert_eq!(resp.headers()["etag"], etag.as_str());
+    assert_eq!(resp.headers()["cache-control"], "no-cache");
+    for inm in [
+        format!("\"other\", W/{etag}"),
+        "*".to_string(),
+        "\"other\"".to_string(),
+    ] {
+        let resp = h
+            .app
+            .clone()
+            .oneshot(
+                Request::get("/theme/fonts/face-latin.woff2")
+                    .header("host", "localhost")
+                    .header("if-none-match", &inm)
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let want = if inm == "\"other\"" {
+            StatusCode::OK
+        } else {
+            StatusCode::NOT_MODIFIED
+        };
+        assert_eq!(resp.status(), want, "{inm}");
+        assert_eq!(resp.headers()["cache-control"], "no-cache", "{inm}");
+    }
     assert_eq!(
         get(&h, "/theme/birds/curlew.svg").await,
         (StatusCode::OK, "<svg/>".to_string())
@@ -3725,20 +3782,172 @@ fn theme_kit_refuses_one_missing_a_file() {
     let dir = tmp::TmpDir::new("kit-refuse");
     let kit = dir.join("kit");
     write_kit(&kit);
-    let k = theme::Kit::load(&kit).unwrap();
-    assert_eq!((k.fonts.len(), k.birds.len()), (1, 1));
+    let names = config::ThemeNames::default();
+    let k = theme::Kit::load(&kit, &names, false).unwrap();
+    assert_eq!(k.files.len(), 5, "{:?}", k.files.keys()); // the font's licence isn't a .woff2
     std::fs::remove_dir_all(kit.join("birds")).unwrap();
-    let v = theme::Kit::load(&kit).unwrap().version;
+    let v = theme::Kit::load(&kit, &names, false).unwrap().version;
     assert!(v != k.version && v.len() == 16, "{v}");
     for name in ["kit.css", "kit-theme.js", "kit.js"] {
         std::fs::rename(kit.join(name), kit.join("x")).unwrap();
-        let e = theme::Kit::load(&kit).err().expect("refused").to_string();
+        let e = theme::Kit::load(&kit, &names, false)
+            .err()
+            .expect("refused")
+            .to_string();
         assert!(
             e.contains("[ui] theme_dir") && e.contains(&format!("{name}: ")),
             "{e}"
         );
         std::fs::rename(kit.join("x"), kit.join(name)).unwrap();
     }
+}
+
+/// A kit folder as a kit deploy writes it: the kit's own names and a SHA256SUMS from sha256sum.
+fn write_summed_kit(dir: &std::path::Path, css: &str) {
+    use sha2::Digest;
+    let files: [(&str, &[u8]); 4] = [
+        ("site.css", css.as_bytes()),
+        ("early.js", b"/* before paint */\n"),
+        ("shell.js", b"/* shell */\n"),
+        ("birds/new.svg", b"<svg/>"),
+    ];
+    let mut sums = String::new();
+    for (name, bytes) in files {
+        let p = dir.join(name);
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(&p, bytes).unwrap();
+        sums += &format!("{}  {name}\n", hex::encode(sha2::Sha256::digest(bytes)));
+    }
+    std::fs::write(dir.join("SHA256SUMS"), sums).unwrap();
+}
+
+fn own_names() -> config::ThemeNames {
+    config::ThemeNames {
+        css: "site.css".into(),
+        before_paint: "early.js".into(),
+        js: "shell.js".into(),
+    }
+}
+
+// With a SHA256SUMS, the kit is exactly the files it lists, each checked: one wrong sum, missing file, path
+// outside the folder or unlisted entry file refuses the whole kit, naming why.
+#[test]
+fn theme_kit_takes_the_files_its_sums_list_whole_or_not_at_all() {
+    use sha2::Digest;
+    let dir = tmp::TmpDir::new("kit-sums");
+    let kit = dir.join("kit");
+    write_summed_kit(&kit, "/* a */\n");
+    let names = own_names();
+    let k = theme::Kit::load(&kit, &names, false).unwrap();
+    assert_eq!(k.css(), b"/* a */\n");
+    assert!(
+        k.files.contains_key("birds/new.svg"),
+        "{:?}",
+        k.files.keys()
+    );
+    std::fs::write(kit.join("stray.js"), "unlisted").unwrap();
+    assert!(!theme::Kit::load(&kit, &names, false)
+        .unwrap()
+        .files
+        .contains_key("stray.js"));
+    let sums = std::fs::read_to_string(kit.join("SHA256SUMS")).unwrap();
+    let refused = |text: String, want: &str| {
+        std::fs::write(kit.join("SHA256SUMS"), text).unwrap();
+        let e = theme::Kit::load(&kit, &names, false)
+            .err()
+            .expect("refused")
+            .to_string();
+        assert!(e.contains(want), "{want}: {e}");
+    };
+    refused(sums.replace("site.css", "other.css"), "other.css: ");
+    for odd in [
+        "./site.css",
+        "birds/.new.svg",
+        "-x.css",
+        "a b.css",
+        "birds//new.svg",
+    ] {
+        refused(
+            sums.replace("  site.css", &format!("  {odd}")),
+            "not a sum and a path inside",
+        );
+    }
+    let huge = vec![0u8; (1 << 20) + 1];
+    std::fs::write(kit.join("big.bin"), &huge).unwrap();
+    let big = format!("{}  big.bin\n", hex::encode(sha2::Sha256::digest(&huge)));
+    refused(sums.clone() + &big, "big.bin: 1048577 bytes, over 1048576");
+    let bad = format!("{}  ../site.css\n", hex::encode(sha2::Sha256::digest(b"x")));
+    refused(sums.clone() + &bad, "not a sum and a path inside");
+    let shell = sums
+        .lines()
+        .find(|l| l.ends_with("shell.js"))
+        .unwrap()
+        .to_string()
+        + "\n";
+    refused(sums.replace(&shell, ""), "shell.js: not in SHA256SUMS");
+    std::fs::write(kit.join("SHA256SUMS"), &sums).unwrap();
+    std::fs::write(kit.join("birds/new.svg"), "<svg changed/>").unwrap();
+    let e = theme::Kit::load(&kit, &names, false)
+        .err()
+        .expect("refused")
+        .to_string();
+    assert!(e.contains("birds/new.svg: does not match"), "{e}");
+}
+
+// theme_dir as a link a deploy switches: the next request reads the new target whole, with no restart; a bad or
+// missing target keeps the kit already served; at start, a bad one falls back to theme_fallback when set.
+#[test]
+fn theme_kit_follows_a_switched_link_and_keeps_the_last_good_kit() {
+    let dir = tmp::TmpDir::new("kit-link");
+    let link = dir.join("current");
+    let switch = |to: &str| {
+        let tmp = dir.join("next");
+        std::os::unix::fs::symlink(dir.join(to), &tmp).unwrap();
+        std::fs::rename(&tmp, &link).unwrap();
+    };
+    write_summed_kit(&dir.join("a"), "/* a */\n");
+    write_summed_kit(&dir.join("b"), "/* b */\n");
+    write_summed_kit(&dir.join("bad"), "/* bad */\n");
+    std::fs::write(dir.join("bad/site.css"), "tampered").unwrap();
+    switch("a");
+    let src = theme::KitSource::start(&link, &own_names(), None).unwrap();
+    assert_eq!(src.kit().css(), b"/* a */\n");
+    switch("b");
+    assert_eq!(src.kit().css(), b"/* b */\n");
+    switch("bad");
+    assert_eq!(src.kit().css(), b"/* b */\n");
+    std::fs::remove_file(&link).unwrap();
+    assert_eq!(src.kit().css(), b"/* b */\n");
+    switch("a");
+    assert_eq!(src.kit().css(), b"/* a */\n");
+    // a target behind a link must list its files: one without a SHA256SUMS isn't taken unchecked.
+    write_summed_kit(&dir.join("nosums"), "/* nosums */\n");
+    std::fs::remove_file(dir.join("nosums/SHA256SUMS")).unwrap();
+    switch("nosums");
+    assert_eq!(src.kit().css(), b"/* a */\n");
+    let e = theme::KitSource::start(&link, &own_names(), None)
+        .err()
+        .expect("refused")
+        .to_string();
+    assert!(e.contains("SHA256SUMS: none"), "{e}");
+
+    switch("bad");
+    let e = theme::KitSource::start(&link, &own_names(), None)
+        .err()
+        .expect("refused")
+        .to_string();
+    assert!(e.contains("site.css: does not match"), "{e}");
+    // a set fallback is read at every start, so a wrong path is found at once.
+    let e = theme::KitSource::start(&link, &own_names(), Some(&dir.join("nopin")))
+        .err()
+        .expect("refused");
+    assert!(e.to_string().contains("[ui] theme_fallback"), "{e}");
+    write_kit(&dir.join("pinned"));
+    let src = theme::KitSource::start(&link, &own_names(), Some(&dir.join("pinned"))).unwrap();
+    assert_eq!(src.kit().css(), b"/* kit */ :root { --ink: #111; }\n");
+    assert_eq!(src.kit().css(), b"/* kit */ :root { --ink: #111; }\n"); // not retried within the minute
+    switch("b");
+    assert_eq!(src.kit().css(), b"/* b */\n");
 }
 
 // the breadcrumb is kind / name, and a service on a
