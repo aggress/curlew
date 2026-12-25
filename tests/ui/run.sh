@@ -119,6 +119,9 @@ if [ "${BROWSER:-chromium}" = chromium ] && [ -z "${CHROMIUM_PATH:-}" ]; then
     done
   fi
 fi
+# a snap Chromium can't remove a profile Playwright puts under /tmp (the snap's private /tmp is root-only on the
+# host, so each run leaks its files there): give it a TMPDIR inside the snap's own folder.
+case "${CHROMIUM_PATH:-}" in /snap/*) export TMPDIR="$HOME/snap/chromium/common/tmp"; mkdir -p "$TMPDIR" ;; esac
 APP_PORT="$APP_PORT" FAKE_PORT="$FAKE_PORT" PUSH_PORT="$PUSH_PORT" CHROMIUM_PATH="${CHROMIUM_PATH:-}" node ui.test.js
 rc=$?
 set -e
