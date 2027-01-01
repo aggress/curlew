@@ -1,0 +1,97 @@
+# Curlew panel catalog (ARCH §2.2): curated, not inferred. Embedded
+# in the binary; a deployment overrides it by id with [catalog] path.
+# expr placeholders: {entity}; {host_match} (host selector);
+# {temp_chips} (CPU hwmon chips).
+
+[[panel]]
+id = "host.cpu"
+title = "cpu"
+unit = "%"
+kind = "host"
+metric = "node_cpu_seconds_total"
+type = "counter"
+expr = '100 - (avg by (instance) (rate(node_cpu_seconds_total{{host_match},mode="idle"}[5m])) * 100)'
+warn_at = 70.0
+bad_at = 90.0
+lower_is_better = true
+
+[[panel]]
+id = "host.mem"
+title = "memory"
+unit = "%"
+kind = "host"
+expr = '(1 - node_memory_MemAvailable_bytes{{host_match}} / node_memory_MemTotal_bytes{{host_match}}) * 100'
+warn_at = 85.0
+bad_at = 95.0
+lower_is_better = true
+
+[[panel]]
+id = "host.disk"
+title = "disk write"
+unit = "MB/s"
+kind = "host"
+metric = "node_disk_written_bytes_total"
+type = "counter"
+expr = 'sum by (device) (rate(node_disk_written_bytes_total{{host_match}}[5m])) / 1e6'
+# A card per disk; the MCP and the headline keep their total.
+top_n_by = "device"
+split = true
+threshold = 4.0
+warn_at = 4.0
+bad_at = 20.0
+threshold_label = "typical"
+lower_is_better = true
+
+# node_exporter hwmon, CPU chips only
+[[panel]]
+id = "host.temp"
+title = "cpu temperature"
+unit = "°C"
+kind = "host"
+metric = "node_hwmon_temp_celsius"
+type = "gauge"
+expr = 'max by (instance) (node_hwmon_temp_celsius{{host_match},chip=~"{temp_chips}"})'
+threshold = 68.0
+warn_at = 68.0
+bad_at = 85.0
+threshold_label = "comfort line"
+lower_is_better = true
+
+# Service panels, OTel semconv: http.server.request.duration in seconds,
+# status in http_response_status_code. The `requests`
+# profile; a `scheduled` service is built from [services.schedule].
+[[panel]]
+id = "svc.p95"
+title = "p95 latency"
+unit = "ms"
+kind = "service"
+metric = "http_server_request_duration_seconds"
+type = "histogram"
+expr = 'histogram_quantile(0.95, sum by (le) (rate(http_server_request_duration_seconds_bucket{service="{entity}"}[5m]))) * 1000'
+warn_at = 500.0
+bad_at = 800.0
+lower_is_better = true
+
+[[panel]]
+id = "svc.err"
+title = "error rate"
+unit = "%"
+kind = "service"
+metric = "http_server_request_duration_seconds"
+type = "histogram"
+expr = '100 * sum(rate(http_server_request_duration_seconds_count{service="{entity}",http_response_status_code=~"5.."}[5m])) / sum(rate(http_server_request_duration_seconds_count{service="{entity}"}[5m]))'
+threshold = 1.0
+warn_at = 1.0
+bad_at = 5.0
+threshold_label = "objective"
+lower_is_better = true
+
+[[panel]]
+id = "svc.rate"
+title = "request rate"
+unit = "rps"
+kind = "service"
+metric = "http_server_request_duration_seconds"
+type = "histogram"
+expr = 'sum(rate(http_server_request_duration_seconds_count{service="{entity}"}[5m]))'
+lower_is_better = false

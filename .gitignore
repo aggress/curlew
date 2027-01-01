@@ -1,0 +1,19 @@
+*:Zone.Identifier
+
+# cargo
+/target
+
+# local state (SQLite + event log)
+/data
+/data/
+*.db
+*.db-wal
+*.db-shm
+events.jsonl
+grafana.token
+
+# UI test suite
+tests/ui/node_modules/
+tests/ui/screenshots/
+__pycache__/
+.impeccable/config.local.json

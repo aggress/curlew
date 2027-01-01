@@ -1,0 +1,5 @@
+[project]
+name = "curlew-public"
+
+[build]
+steps = [{ cargo = "build" }, { test = "nextest" }]

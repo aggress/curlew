@@ -1,0 +1,24 @@
+name: Feature Request
+description: Propose a change. Agree it here before writing code.
+labels: [feature]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you are trying to do, and what gets in the way today.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you propose
+    validations:
+      required: true
+  - type: checkboxes
+    id: goals
+    attributes:
+      label: Scope
+      options:
+        - label: I've read the README's Non-goals, and this isn't one.
+          required: true

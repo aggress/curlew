@@ -1,0 +1,7 @@
+# cargo about: the licence texts of the crates built into the Linux binaries, written to CRATE_NOTICES.md by
+# `scripts/notices`. The same licences as deny.toml allows.
+accepted = ["Apache-2.0", "Apache-2.0 WITH LLVM-exception", "BSD-2-Clause", "BSD-3-Clause", "BSL-1.0",
+  "CDLA-Permissive-2.0", "ISC", "MIT", "Unicode-3.0", "Unlicense", "Zlib"]
+targets = ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu"]
+ignore-build-dependencies = true
+ignore-dev-dependencies = true

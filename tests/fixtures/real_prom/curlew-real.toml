@@ -1,0 +1,57 @@
+# Curlew config for the real-Prometheus test job. run.sh copies
+# this into a temp data dir and replaces @DATA_DIR@ before launching.
+# Mirrors tests/curlew-test.toml (keep both in step); the only differences
+# are the ports and the [backends] URL pointing at the real Prometheus.
+bind = "127.0.0.1:19081"
+public_url = "http://127.0.0.1:19081"
+data_dir = "@DATA_DIR@"
+
+[poll]
+cadence = "3s"
+max_queries_per_pass = 64
+
+[pushover]
+# No delivery is expected in this job: the temp rule never fires at the
+# exporter's 55 C band. The URL is unrouted on purpose.
+app_token = "realprom"
+users = ["realprom-user"]
+device = "test"
+page_priority = 2
+api_url = "http://127.0.0.1:19096/1/messages.json"
+
+[backends]
+metrics = "http://127.0.0.1:19097"
+
+[discovery]
+refresh = "5s"
+service_label = "service"
+instance_label = "instance"
+host_jobs = ["node"]
+# Short grace so the job can watch an entity actually go stale (the
+# acceptance test): kill the svc exporter, and within ~2x grace Curlew must
+# mark "scorer" stale in /api/snapshot.
+stale_grace = "30s"
+stale_visible_days = 7
+
+[alerts]
+default_for = "30s"
+min_samples = 20
+repeat_interval = "4h"
+backend_stale_after = "5m"
+event_retention = "90d"
+
+# Never fires in this job: the exporter holds ~55-65 C, far under 68.
+[[alerts.rules]]
+id = "host.temp.high"
+entity = "web1"
+severity = "page"
+summary = "{{entity}} is running hot ({{value}})"
+description = "above the 68 °C comfort line"
+unit = "°C"
+expr = 'max by (instance) (node_hwmon_temp_celsius{instance=~"web1:[0-9]+",chip="thermal_thermal_zone0"}) - 68'
+# the sentence shows the temperature, not the margin over 68.
+display = 'max by (instance) (node_hwmon_temp_celsius{instance=~"web1:[0-9]+",chip="thermal_thermal_zone0"})'
+for = "30s"
+
+[events]
+deploy_token = "realprom"

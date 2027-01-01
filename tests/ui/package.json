@@ -1,0 +1,11 @@
+{
+  "name": "curlew-ui-tests",
+  "private": true,
+  "description": "Playwright headless UI tests for curlew (mobile + desktop). Run via tests/ui/run.sh, which builds the app, starts the fake Prometheus, seeds a deploy, and launches the suite.",
+  "scripts": {
+    "test": "node ui.test.js"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.63.0"
+  }
+}

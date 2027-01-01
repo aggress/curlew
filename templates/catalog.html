@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumbs"><ol><li><a href="/">fleet</a></li><li aria-current="page">catalog</li></ol></nav>
+<h1>Catalog</h1>
+<p class="desc">Every chart Curlew draws, and where it comes from.{% if override %} Override file: <code>{{ override }}</code>.{% endif %}</p>
+<div class="card">
+  {% for r in rows %}
+  <div class="frow{% if r.hidden %} stale{% endif %}">
+    <span>{{ r.title }}{% if r.unit %} ({{ r.unit }}){% endif %} · <span class="m">{{ r.kind }} · {{ r.source }}{% if r.scope != "all" %} · {{ r.scope }} only{% endif %}{% if r.hidden %} · hidden on {{ r.hidden | join(sep=", ") }}{% endif %}</span></span>
+    <span>
+      {% if r.hidden %}<button class="btn" data-show="{{ r.id }}" data-entities="{{ r.hidden_raw }}" aria-label="Show again: {{ r.title }}">Show again</button>{% endif %}
+      {% if r.pin %}<button class="btn" data-unpin="{{ r.pin }}" aria-label="Remove {{ r.title }}">Remove</button>{% endif %}
+    </span>
+  </div>
+  {% endfor %}
+</div>
+{% if toml %}
+<div class="card">
+  <h2>Pinned in the UI, as TOML <button class="btn" id="copyToml">Copy</button></h2>
+  <p class="m">Paste into the <code>[catalog] path</code> override file to make these permanent and reviewed, then remove the pins here.</p>
+  <pre class="toml" id="tomlText">{{ toml }}</pre>
+</div>
+{% endif %}
+{% endblock %}

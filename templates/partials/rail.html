@@ -1,0 +1,51 @@
+{# the rail — the feed ("Needs you", then "Last 24 h") + entities.
+   Shared by home (stage = fleet card) and entity pages (stage = the
+   entity); on mobile it is the Feed tab.
+   Four sections — Events, Hosts, Services, Jobs. A section with
+   no rows is omitted (Events keeps its empty state); with no entities at
+   all the original empty state stays. #}
+{% include "partials/events.html" %}
+{% if rail_hosts|length %}
+<section class="railsec" id="sec-hosts">
+<h2 class="list-h">Hosts</h2>
+{% for e in rail_hosts %}
+<a class="item ent{% if e.bad %} page{% elif e.warn %} warn{% else %} ok{% endif %}{% if e.on %} on{% endif %}" href="/entity/{{ e.name }}">
+  <span class="bar"></span>
+  <div class="body"><div class="t">{{ e.name }} <span class="kind">{{ e.kind }}</span></div>
+  <div class="s">{% if e.desc %}{{ e.desc }}{% else %}{{ e.host_label }}{% endif %}</div></div>
+  {% if e.spark %}<span class="spark">{{ e.spark|safe }}</span>{% endif %}
+  <span class="when">{% if e.stale %}no data{% endif %}</span>
+</a>
+{% endfor %}
+</section>
+{% endif %}
+{% if rail_services|length %}
+<section class="railsec" id="sec-services">
+<h2 class="list-h">Services</h2>
+{% for e in rail_services %}
+<a class="item ent{% if e.bad %} page{% elif e.warn %} warn{% else %} ok{% endif %}{% if e.on %} on{% endif %}" href="/entity/{{ e.name }}">
+  <span class="bar"></span>
+  <div class="body"><div class="t">{{ e.name }} <span class="kind">{{ e.kind }}</span></div>
+  <div class="s">{% if e.desc %}{{ e.desc }}{% else %}{{ e.host_label }}{% endif %}</div></div>
+  {% if e.spark %}<span class="spark">{{ e.spark|safe }}</span>{% endif %}
+  <span class="when">{% if e.stale %}no data{% endif %}</span>
+</a>
+{% endfor %}
+</section>
+{% endif %}
+<a class="phonelink" href="/catalog">Catalog: every chart and where it comes from</a>
+{% if rail_jobs|length %}
+<section class="railsec" id="sec-jobs">
+<h2 class="list-h">Jobs</h2>
+{% for j in rail_jobs %}
+<a class="item{% if j.warn %} warn{% else %} ok{% endif %}" href="/entity/{{ j.name }}">
+  <span class="bar"></span>
+  <div class="body"><div class="t">{{ j.name }}</div>
+  <div class="s">{{ j.sentence }}</div></div>
+</a>
+{% endfor %}
+</section>
+{% endif %}
+{% if not entities|length %}
+<div class="empty">No entities discovered yet. Check <code>curlew doctor</code>.</div>
+{% endif %}

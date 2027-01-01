@@ -1,0 +1,9 @@
+[Unit]
+Description=Export node_reboot_required for node_exporter's textfile collector (Curlew)
+
+[Service]
+# The node_exporter textfile directory on this host — the installer sets it
+# to match the host's --collector.textfile.directory (see deploy/host/README.md).
+Environment=TEXTFILE_DIR=/var/lib/node_exporter/textfile
+Type=oneshot
+ExecStart=/usr/local/bin/reboot-required.sh $TEXTFILE_DIR

@@ -1,0 +1,16 @@
+{# one feed item (DESIGN §4 anatomy), shared by both tiers. #}
+{% if item.resolved %}
+<div class="item ok resolved-row"{% if item.fold %} data-fold hidden{% endif %}>
+  <span class="bar"></span>
+  <div class="body"><div class="t">{{ item.entity }}</div>
+  <div class="s">{{ item.support }}</div></div>
+  <span class="when">{{ item.when }}</span>
+</div>
+{% else %}
+<a class="item {{ item.sev }}{% if item.acked %} acked{% endif %}" href="{{ item.link }}"{% if item.fold %} data-fold hidden{% endif %}>
+  <span class="bar"></span>
+  <div class="body"><div class="t">{{ item.title }}</div>
+  {% if not item.acked %}<div class="s">{{ item.support }}</div>{% endif %}</div>
+  <span class="when">{{ item.when }}</span>
+</a>
+{% endif %}

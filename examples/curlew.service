@@ -1,0 +1,28 @@
+# /etc/systemd/system/curlew.service: Curlew as a system service.
+# Set data_dir = "/var/lib/curlew" in /etc/curlew/curlew.toml; StateDirectory makes it.
+[Unit]
+Description=Curlew monitoring and alerting
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/curlew -c /etc/curlew/curlew.toml run
+DynamicUser=yes
+StateDirectory=curlew
+RuntimeDirectory=curlew
+# Secrets as systemd credentials: one pair per secret you set, files readable by root only.
+#LoadCredential=pushover_app_token:/etc/curlew/secrets/pushover_app_token
+#Environment=CURLEW_PUSHOVER_APP_TOKEN_FILE=%d/pushover_app_token
+#LoadCredential=pushover_users:/etc/curlew/secrets/pushover_users
+#Environment=CURLEW_PUSHOVER_USERS_FILE=%d/pushover_users
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target

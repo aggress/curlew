@@ -1,0 +1,42 @@
+name: Bug Report
+description: Curlew does something wrong.
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The first line of `curlew --version`.
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: OS and architecture
+      placeholder: "e.g. Ubuntu 26.04 (x86_64)"
+    validations:
+      required: true
+  - type: input
+    id: backend
+    attributes:
+      label: Metrics and logs backends, with versions
+      placeholder: "e.g. Prometheus 3.5, VictoriaLogs 1.30"
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen
+      description: Steps, and the smallest curlew.toml that shows it. Leave out tokens and addresses.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log lines
+      description: From around the time it happened.
+      render: text

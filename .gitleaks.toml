@@ -1,0 +1,9 @@
+# Test dummies, not secrets: the capture-redaction fixture holds fake credentials on purpose, and the
+# config tests use one placeholder value.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "test dummies"
+paths = ['''(^|/)tests/fixtures/unit-capture-redact\.txt$''']
+regexes = ['''dummy-secret-123''']

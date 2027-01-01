@@ -1,0 +1,14 @@
+# The UI suite's ratio SLO (docs/SLO_RATIO.md §5): scorer's availability over the fake's
+# http_server_request_duration_seconds_count, as a service module would declare it.
+[module]
+service = "scorer"
+
+[[ratio_slos]]
+id = "scorer.availability"
+entity = "scorer"
+objective = "99.5% of requests succeed over 30 days"
+target = 0.995
+window_days = 30
+errors = 'sum(rate(http_server_request_duration_seconds_count{service="{entity}",http_response_status_code=~"5.."}[{window}]))'
+total = 'sum(rate(http_server_request_duration_seconds_count{service="{entity}"}[{window}]))'
+severity = "page"

@@ -1,0 +1,32 @@
+# cargo-deny (engineering standard §7): licences, advisories and sources.
+[advisories]
+version = 2
+# Unmaintained, no security flaw; tracked as debt (18 Nov: notices stay in our own run). A new
+# notice still fails the check.
+ignore = [
+    { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained" },
+    { id = "RUSTSEC-2026-0555", reason = "chrono-tz unmaintained" },
+    { id = "RUSTSEC-2026-0559", reason = "chrono-tz-build (build only) unmaintained" },
+    { id = "RUSTSEC-2026-0542", reason = "humantime wraps chrono, unmaintained" },
+]
+
+[licenses]
+version = 2
+allow = [
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "BSL-1.0",
+  "CDLA-Permissive-2.0",
+  "ISC",
+  "MIT",
+  "Unicode-3.0",
+  "Unlicense",
+  "Zlib", # foldhash, via rusqlite 0.41 (11 Nov)
+]
+
+# Crates only from crates.io.
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
