@@ -17,6 +17,21 @@ the second cools it, and the alert resolves. The demo sends no notifications.
 Curlew is tested on Ubuntu 26.04 on x86_64. Release binaries need Linux with glibc 2.36 or newer, on x86_64 or
 aarch64.
 
+### Build from source
+
+If there is no release for your platform, install Rust with rustup and a C compiler for SQLite.
+From the root of your clone, run
+
+```sh
+cargo build --release --locked
+sudo install -m 0755 target/release/curlew /usr/local/bin/curlew
+curlew --version
+```
+
+Continue with [Configure](#configure).
+
+### Install a release binary
+
 1. Download the binary for your machine and `SHA256SUMS` from the
    [latest release](https://github.com/aggress/curlew/releases/latest), then check them:
 
@@ -31,8 +46,6 @@ aarch64.
    sudo install -m 0755 curlew-<version>-x86_64-unknown-linux-gnu /usr/local/bin/curlew
    curlew --version
    ```
-
-To build from source instead, see the README's *Build from source*.
 
 ## Configure
 
