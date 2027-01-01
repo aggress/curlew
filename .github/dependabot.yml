@@ -2,9 +2,13 @@ version: 2
 updates:
   - package-ecosystem: cargo
     directories: ["/", "/fuzz"]  # fuzz/ is its own workspace with its own Cargo.lock
+    cooldown:
+      default-days: 7
     schedule:
       interval: weekly
   - package-ecosystem: github-actions
     directory: /
+    cooldown:
+      default-days: 7
     schedule:
       interval: weekly
