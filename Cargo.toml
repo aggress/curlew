@@ -28,7 +28,7 @@ rand = "0.8"
 regex = "1"
 humantime = "2"
 # quiet windows in a named zone (DST). Already in the build via tera.
-chrono-tz = "0.9"
+chrono-tz = "0.10"
 # the MCP server, pinned.
 rmcp = { version = "3.9", default-features = false, features = ["server", "transport-streamable-http-server", "macros"] }
 
